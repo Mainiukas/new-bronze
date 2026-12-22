@@ -29,7 +29,7 @@ const onlineWords: OnlineWords = {
   join: { title: 'Rejoindre avec un code', label: 'Code d’invitation', placeholder: 'ABCDEF', button: 'Rejoindre' },
   quick: {
     title: 'Partie rapide',
-    text: 'Nous trouvons des joueurs proches de votre classement (partie Normale publique et classée).',
+    text: 'Nous trouvons des joueurs proches de votre classement pour une partie publique et classée.',
     button: 'Trouver une partie',
     searching: (range, seconds) => `Recherche de joueurs à ±${range} points… ${seconds} s`,
     cancel: 'Arrêter la recherche',
@@ -105,7 +105,7 @@ const onlineWords: OnlineWords = {
     tipUnknown: 'Pas encore de classement.',
     howTitle: 'Comment fonctionne le classement',
     how: 'Le classement utilise Glicko-2, comme chess.com, un par carte et par nombre de joueurs : les parties à 2, 3 et 4 joueurs ont chacune leur propre classement, et seules les parties entre personnes comptent. Après une partie classée, chaque paire de joueurs compte comme un duel selon la place finale : finir devant quelqu’un le bat, la même place est une égalité. Les parties Normales comptent pleinement, Blitz à 70 % et Bullet à 40 %. Un classement affiche « ? » tant qu’il est provisoire : pendant vos 10 premières parties classées, ou après une longue pause.',
-    whenRated: 'Classées : parties Normales publiques entre personnes, terminées normalement ou par abandon. Non classées : parties privées (sauf si l’hôte coche « Classée »), parties avec des bots, le tutoriel et les parties annulées au premier tour.',
+    whenRated: 'Classées : parties publiques entre personnes, terminées normalement ou par abandon. Non classées : parties privées (sauf si l’hôte coche « Classée »), parties avec des bots, le tutoriel et les parties annulées au premier tour.',
     change: (delta) => `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`,
   },
   social: {
@@ -187,6 +187,7 @@ const onlineWords: OnlineWords = {
     'signed-out': 'Reconnectez-vous pour continuer à jouer.',
     'no-username': 'Choisissez d’abord un nom d’utilisateur.',
     'not-set-up': 'Le jeu en ligne n’est pas encore activé sur ce site.',
+    'mode-unavailable': 'Le serveur de jeu n’a pas encore ce mode. Essayez Normal.',
     'bots-private': 'Les bots ne jouent que dans les parties privées.',
     forfeited: 'Vous avez abandonné cette partie.',
     'no-player': 'Aucun joueur ne porte ce nom.',

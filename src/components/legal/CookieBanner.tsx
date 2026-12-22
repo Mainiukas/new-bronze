@@ -42,10 +42,10 @@ export function CookieBanner({ language, onLanguage }: { language: LanguageCode;
       ref={panelRef}
       aria-labelledby="cookie-banner-title"
       data-testid="cookie-notice"
-      className="plate rivets iron fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-3xl border-brass-400/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_-10px_rgb(0_0_0/0.9)] sm:inset-x-4 sm:bottom-4 sm:p-5"
+      className="plate fixed inset-x-2 bottom-2 z-[60] mx-auto max-w-3xl border-brass-400/50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:inset-x-4 sm:bottom-4 sm:p-5"
     >
       <div className="flex items-start gap-3">
-        <h2 id="cookie-banner-title" className="flex-1 font-display text-xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="cookie-banner-title" className="flex-1 font-heading text-xl font-semibold text-parchment-50">
           {t.title}
         </h2>
         {/* The whole app's language, so the notice can be read first. */}

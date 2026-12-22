@@ -72,7 +72,7 @@ Deno.serve(async (request) => {
     random,
     newId: () => crypto.randomUUID(),
     // Bots move one at a time after a moment's thought, like a person.
-    botThinkMs: (firstOfTurn: boolean) => botThinkTime(firstOfTurn),
+    botThinkMs: (firstOfTurn, mode) => botThinkTime(firstOfTurn, Math.random, mode),
   })
 
   let reply

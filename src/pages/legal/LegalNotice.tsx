@@ -22,7 +22,7 @@ function LegalNoticeEnglish() {
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[10rem_1fr]">
           {details.map(([term, value]) => (
             <div key={term} className="contents">
-              <dt className="font-display font-bold tracking-[0.08em] text-parchment-100 uppercase">{term}</dt>
+              <dt className="font-semibold text-parchment-100">{term}</dt>
               <dd className="mb-2 sm:mb-0">{term === 'Email' ? <Email value={value} /> : <Fill value={value} />}</dd>
             </div>
           ))}

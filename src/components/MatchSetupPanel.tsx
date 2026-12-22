@@ -6,11 +6,10 @@ import { MAX_PLAYERS, MIN_PLAYERS } from '../game/engine'
 import { OFFERED_AI_LEVELS, type AILevel, type SeatSetup } from '../game/types'
 import { displayName, useT } from '../i18n'
 import { randomSeed } from '../lib/random'
-import { START_MONEY } from '../rules/constants'
-import { roundsPerEra } from '../rules/match'
+import { MODE_RULES } from '../rules/config/modes'
+import { mapRingFor, roundsPerEra } from '../rules/match'
 import { IconChevronDown, IconPlay } from './icons'
 import { LockedMapCard, MapCard } from './MapCard'
-import { Corners } from './theme/Ornaments'
 
 /** Everything a new match needs. */
 export interface MatchSetup {
@@ -52,14 +51,13 @@ export function MatchSetupPanel({ modeId, mapId, onMapChange, setup, onSetupChan
     onStart({ modeId, mapId, seats: toSeatSetups(setup.seats, count), seed: seedText.trim() ? Number(seedText.trim()) : randomSeed() })
 
   return (
-    <section aria-labelledby="setup-title" className="iron-framed @container relative animate-fade-up p-6 [animation-delay:200ms] sm:p-7">
-      <Corners />
+    <section aria-labelledby="setup-title" className="plate @container animate-fade-up p-6 [animation-delay:200ms] sm:p-7">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="setup-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="setup-title" className="font-heading text-2xl font-semibold text-parchment-50">
           {t.setup.title}
         </h2>
         <p className="text-sm text-parchment-300">
-          {t.modes[modeId].name} · {t.setup.roundsPerEra(roundsPerEra(modeId, count))} · {t.setup.moneyEach(START_MONEY)}
+          {t.modes[modeId].name} · {t.setup.roundsPerEra(roundsPerEra(modeId, count))} · {t.setup.moneyEach(MODE_RULES[mapRingFor(modeId)].startMoney)}
         </p>
       </header>
 
@@ -88,11 +86,11 @@ export function MatchSetupPanel({ modeId, mapId, onMapChange, setup, onSetupChan
               return (
                 <label
                   key={n}
-                  className={`flex min-h-11 flex-1 items-center justify-center rounded-lg border text-center font-display text-xl font-bold transition has-focus-visible:outline-2 has-focus-visible:outline-ember-400 ${
+                  className={`flex min-h-11 flex-1 items-center justify-center rounded-lg border text-center font-heading text-xl font-semibold transition has-focus-visible:outline-2 has-focus-visible:outline-ember-400 ${
                     !allowed
                       ? 'cursor-not-allowed border-bronze-500/15 text-parchment-500'
                       : n === count
-                        ? 'cursor-pointer border-brass-300/80 bg-bronze-500/25 text-parchment-50'
+                        ? 'cursor-pointer border-brass-400 bg-soot-600 text-parchment-50'
                         : 'cursor-pointer border-bronze-500/30 bg-soot-950/60 text-parchment-300 hover:border-ember-400/60'
                   }`}
                   title={allowed ? undefined : t.setup.mapTakes(map.name, map.players.min, map.players.max)}
@@ -122,7 +120,7 @@ export function MatchSetupPanel({ modeId, mapId, onMapChange, setup, onSetupChan
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="grid size-8 shrink-0 place-items-center rounded-full font-display text-sm font-extrabold text-soot-950 ring-1 ring-black/40"
+                    className="grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold text-soot-950 ring-1 ring-black/40"
                     style={{ background: 'var(--color-bronze-300)' }}
                   >
                     {i + 1}
@@ -149,16 +147,16 @@ export function MatchSetupPanel({ modeId, mapId, onMapChange, setup, onSetupChan
                     onChange={(v) => updateSeat(i, (s) => withController(s, i, v === 'ai'))}
                   />
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  {seat.isAI && (
+                {seat.isAI && (
+                  <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                     <Segmented
                       label={t.setup.difficulty(i + 1)}
                       options={OFFERED_AI_LEVELS.map((level) => [level, t.aiLevels[level]] as const)}
                       value={seat.aiLevel}
                       onChange={(v) => updateSeat(i, (s) => ({ ...s, aiLevel: v as AILevel }))}
                     />
-                  )}
-                </div>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -167,7 +165,7 @@ export function MatchSetupPanel({ modeId, mapId, onMapChange, setup, onSetupChan
 
         {/* Seed */}
         <details className="group rounded-xl border border-bronze-500/20 bg-soot-950/40">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 font-display text-sm font-bold tracking-[0.14em] text-parchment-300 uppercase hover:text-parchment-50 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 text-sm font-semibold text-parchment-300 hover:text-parchment-50 [&::-webkit-details-marker]:hidden">
             {t.setup.advancedSeed}
             <IconChevronDown className="size-4 transition-transform group-open:rotate-180" />
           </summary>
@@ -228,8 +226,8 @@ function Segmented({
           role="radio"
           aria-checked={value === key}
           onClick={() => onChange(key)}
-          className={`min-h-11 px-3 text-xs font-semibold tracking-wide uppercase transition ${
-            value === key ? 'bg-bronze-500/30 text-parchment-50' : 'text-parchment-400 hover:text-parchment-100'
+          className={`min-h-11 px-3 text-xs font-semibold transition ${
+            value === key ? 'bg-soot-600 text-parchment-50' : 'text-parchment-400 hover:text-parchment-100'
           }`}
         >
           {text}

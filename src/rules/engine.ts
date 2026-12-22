@@ -14,7 +14,6 @@ import {
   COAL_PER_RAIL,
   DOUBLE_RAIL_COST,
   FIRST_ROUND_ACTIONS,
-  HAND_SIZE,
   IRON_PER_DEVELOP,
   LOANS,
   MAX_PLAYERS,
@@ -24,9 +23,9 @@ import {
   RAIL_COST,
   SHORTFALL_TILE_SHARE,
   START_INCOME_SPACE,
-  START_MONEY,
 } from './constants'
-import { buildDeck, cardsRemoved, LOANS_STOP, RAIL_MARKER_CARDS_PER_PLAYER, roundsFor } from './config/cards'
+import { buildDeck, cardsRemoved, LOANS_STOP, roundsFor } from './config/cards'
+import { MODE_RULES, type MapRing } from './config/modes'
 import { incomeAt, perIndustry, topSpaceOfLevel, type IndustryId, type IndustryLevel, type RulesData } from './data'
 import { linkInEra, type BrassMap, type MapLink, type MapTown } from './map'
 import { nextRandom, shuffle } from './random'
@@ -46,7 +45,7 @@ export interface SeatSetup {
 
 export interface GameOptions {
   /** Only towns up to this ring of the map are in play (the lobby mode's map size). Default: the whole map. */
-  readonly mapRing?: 1 | 2 | 3
+  readonly mapRing?: MapRing
 }
 
 const MAX_SPACE = 100
@@ -67,23 +66,24 @@ export function createGame(ctx: RulesContext, seats: readonly SeatSetup[], seed:
 
   // The deck (cards.ts), shuffled; the canal era's cards put aside face down (they come back for the rail era).
   const mapRing = options.mapRing ?? 3
+  const { handSize, startMoney } = MODE_RULES[mapRing]
   let deck: Card[]
   ;[deck, rng] = shuffle(buildDeck(ctx.map, n, mapRing), rng)
-  const setAside = deck.splice(Math.max(0, deck.length - cardsRemoved('canal', n, mapRing)))
+  const setAside = deck.splice(Math.max(0, deck.length - cardsRemoved('canal', n, mapRing, deck.length)))
 
   const players: PlayerState[] = seats.map((seat, i) => ({
     name: seat.name,
     color: colors[i] as PlayerState['color'],
     isAI: seat.isAI,
     aiLevel: seat.aiLevel ?? 'normal',
-    money: START_MONEY,
+    money: startMoney,
     incomeSpace: START_INCOME_SPACE,
     vp: 0,
     hand: [],
     mat: perIndustry((id) => ctx.data.industries[id].levels.map((l) => l.tiles)),
     spent: 0,
   }))
-  for (const p of players) p.hand = deck.splice(0, HAND_SIZE)
+  for (const p of players) p.hand = deck.splice(0, handSize)
 
   let distantDeck: number[]
   ;[distantDeck, rng] = shuffle(
@@ -113,7 +113,7 @@ export function createGame(ctx: RulesContext, seats: readonly SeatSetup[], seed:
     finished: false,
     ranking: null,
     log: [
-      { kind: 'deal', era: 'canal', cards: HAND_SIZE },
+      { kind: 'deal', era: 'canal', cards: handSize },
       { kind: 'round', era: 'canal', round: 1, order: [...order] },
     ],
   }
@@ -149,13 +149,15 @@ export function totalCards(state: GameState): number {
 /** Rounds an era lasts: until everyone has played their hand out (without the cards put aside that era). */
 export function roundsInEra(state: GameState, era: Era = state.era): number {
   const n = state.players.length
-  const cards = Math.max(0, totalCards(state) - cardsRemoved(era, n, state.mapRing))
-  return era === 'canal' ? roundsFor(cards, n, HAND_SIZE, ACTIONS_PER_TURN, FIRST_ROUND_ACTIONS) : roundsFor(cards, n, HAND_SIZE, ACTIONS_PER_TURN)
+  const all = totalCards(state)
+  const cards = Math.max(0, all - cardsRemoved(era, n, state.mapRing, all))
+  const { handSize } = MODE_RULES[state.mapRing]
+  return era === 'canal' ? roundsFor(cards, n, handSize, ACTIONS_PER_TURN, FIRST_ROUND_ACTIONS) : roundsFor(cards, n, handSize, ACTIONS_PER_TURN)
 }
 
 /** Rail era: the draw has reached the Rothschild marker (only the cards under it are left). */
 export function railMarkerReached(state: GameState): boolean {
-  return state.era === 'rail' && state.deck.length <= RAIL_MARKER_CARDS_PER_PLAYER * state.players.length
+  return state.era === 'rail' && state.deck.length <= MODE_RULES[state.mapRing].markerCards * state.players.length
 }
 
 /** Actions a player gets on a turn this round. */
@@ -615,7 +617,7 @@ function discardCards(state: GameState, playerId: number, ids: readonly string[]
 function refill(state: GameState, playerId: number) {
   const p = state.players[playerId]
   let count = 0
-  while (p.hand.length < HAND_SIZE && state.deck.length) {
+  while (p.hand.length < MODE_RULES[state.mapRing].handSize && state.deck.length) {
     p.hand.push(state.deck.shift()!)
     count++
   }
@@ -907,7 +909,7 @@ function endEra(state: GameState, ctx: RulesContext) {
   }
 
   // Into the rail era: canals and level I tiles come off, the distant market resets, all cards are reshuffled
-  // (the Rothschild marker goes under the last RAIL_MARKER_CARDS_PER_PLAYER cards per player: see railMarkerReached).
+  // (the Rothschild marker goes under the last few cards per player: see railMarkerReached).
   state.links = {}
   for (const [slot, tile] of Object.entries(state.tiles)) if (tile.level === 1) delete state.tiles[slot]
   let rng = state.rng
@@ -918,9 +920,10 @@ function endEra(state: GameState, ctx: RulesContext) {
   state.rng = rng
   state.discard = []
   // The rail era's cards put aside face down: out of play for the rest of the game.
-  state.setAside = state.deck.splice(Math.max(0, state.deck.length - cardsRemoved('rail', state.players.length, state.mapRing)))
-  state.log.push({ kind: 'deal', era: 'rail', cards: HAND_SIZE })
-  for (const id of state.order) state.players[id].hand = state.deck.splice(0, HAND_SIZE)
+  state.setAside = state.deck.splice(Math.max(0, state.deck.length - cardsRemoved('rail', state.players.length, state.mapRing, state.deck.length)))
+  const { handSize } = MODE_RULES[state.mapRing]
+  state.log.push({ kind: 'deal', era: 'rail', cards: handSize })
+  for (const id of state.order) state.players[id].hand = state.deck.splice(0, handSize)
   state.era = 'rail'
   state.round = 1
   state.turn = 0

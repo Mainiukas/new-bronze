@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_GAME_MODE_ID, GAME_MODES, isPlayableModeId } from '../../data/gameModes'
 import { DEFAULT_MAP_ID, isPlayableMapId, MAPS } from '../../data/maps'
-import { TIME_CONTROL } from '../../rules/config/game'
+import { timeControl } from '../../rules/config/game'
 import { clockLevel, clockNow, formatClock, ringShare } from './clock'
 
 describe('chess clocks', () => {
   it('shows m:ss, and h:mm:ss from an hour, never below 0:00', () => {
-    expect(formatClock(TIME_CONTROL.normal.baseMs)).toBe('20:00')
+    expect(formatClock(timeControl('normal', 2).baseMs)).toBe('20:00')
     expect(formatClock(30_000)).toBe('0:30')
     expect(formatClock(59_001)).toBe('1:00')
     expect(formatClock(3_725_000)).toBe('1:02:05')
@@ -14,7 +14,7 @@ describe('chess clocks', () => {
   })
 
   it('Normal is 20 minutes plus 20 seconds a turn (from the config)', () => {
-    expect(TIME_CONTROL.normal).toEqual({ baseMs: 20 * 60_000, incrementMs: 20_000 })
+    expect(timeControl('normal', 2)).toEqual({ baseMs: 20 * 60_000, incrementMs: 20_000 })
   })
 
   it('turns amber under 2:00 and red under 0:30', () => {
@@ -22,6 +22,12 @@ describe('chess clocks', () => {
     expect(clockLevel(119_999)).toBe('low')
     expect(clockLevel(30_000)).toBe('low')
     expect(clockLevel(29_999)).toBe('critical')
+  })
+
+  it('turns amber and red later on a short clock: at a quarter and a tenth of it', () => {
+    expect(clockLevel(110_000, 240_000)).toBe('normal')
+    expect(clockLevel(59_000, 240_000)).toBe('low')
+    expect(clockLevel(23_000, 240_000)).toBe('critical')
   })
 
   it('counts down only on the player’s own turn, and not before it starts (scoring pause); the ring never overfills', () => {
@@ -34,11 +40,10 @@ describe('chess clocks', () => {
 })
 
 describe('what can be picked', () => {
-  it('only Normal is playable; Blitz and Bullet are shown as coming soon', () => {
-    expect(GAME_MODES.filter((m) => m.playable).map((m) => m.id)).toEqual(['normal'])
+  it('all three modes are playable', () => {
+    expect(GAME_MODES.filter((m) => m.playable).map((m) => m.id)).toEqual(['normal', 'blitz', 'bullet'])
     expect(isPlayableModeId(DEFAULT_GAME_MODE_ID)).toBe(true)
-    expect(isPlayableModeId('blitz')).toBe(false)
-    expect(isPlayableModeId('bullet')).toBe(false)
+    expect(isPlayableModeId('tournament')).toBe(false)
   })
 
   it('only the painted map is playable', () => {

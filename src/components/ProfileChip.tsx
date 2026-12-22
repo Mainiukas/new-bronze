@@ -25,7 +25,7 @@ const colorFor = (name: string): PlayerColor => COLORS[[...name].reduce((sum, ch
  */
 export function Avatar({ name, url, color, className = 'size-10 text-lg' }: { name: string; url: string | null; color?: PlayerColor; className?: string }) {
   const [failed, setFailed] = useState<string | null>(null)
-  const ring = 'shrink-0 rounded-full border-2 border-soot-950 shadow-[0_0_0_1px_rgb(232_181_124/0.55),0_4px_12px_-4px_rgb(0_0_0/0.9)]'
+  const ring = 'shrink-0 rounded-full border-2 border-soot-950'
   const preset = presetAvatar(url)
   if (preset)
     return (
@@ -35,7 +35,7 @@ export function Avatar({ name, url, color, className = 'size-10 text-lg' }: { na
             src={preset.src}
             alt=""
             draggable={false}
-            className={`size-full ${preset.fit === 'cover' ? 'object-cover' : 'scale-90 object-contain drop-shadow-[0_2px_3px_rgb(0_0_0/0.6)]'}`}
+            className={`size-full ${preset.fit === 'cover' ? 'object-cover' : 'scale-90 object-contain'}`}
           />
         </span>
       </Seal>
@@ -47,7 +47,7 @@ export function Avatar({ name, url, color, className = 'size-10 text-lg' }: { na
       ) : (
         <span
           aria-hidden="true"
-          className={`${ring} grid place-items-center font-display leading-none font-extrabold text-soot-950 uppercase ${className}`}
+          className={`${ring} grid place-items-center leading-none font-semibold text-soot-950 ${className}`}
           style={{ background: PLAYER_STYLE[color ?? colorFor(name)].hex }}
         >
           {name.trim().charAt(0) || '?'}

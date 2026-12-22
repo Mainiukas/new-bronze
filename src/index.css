@@ -10,17 +10,17 @@
 @theme {
   --font-sans: 'Barlow', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
-  /* Engraved capitals: the brass buttons. */
-  --font-engraved: 'Cinzel', 'Times New Roman', serif;
+  /* Headings: a Clarendon, the letter of nineteenth-century handbills and station signs. */
+  --font-heading: 'Besley Variable', 'Clarendon', 'Rockwell', Georgia, serif;
 
-  /* Surfaces: soot and cast iron */
-  --color-soot-950: #0b0806;
-  --color-soot-900: #120d0a;
-  --color-soot-850: #17110d;
-  --color-soot-800: #1d1611;
-  --color-soot-700: #291f18;
-  --color-soot-600: #372a20;
-  --color-soot-500: #4d3b2c;
+  /* Surfaces: locomotive green. (The match screen has its own soot browns, below.) */
+  --color-soot-950: #101814;
+  --color-soot-900: #18231d;
+  --color-soot-850: #1b2821;
+  --color-soot-800: #203027;
+  --color-soot-700: #2a3d33;
+  --color-soot-600: #3a5145;
+  --color-soot-500: #52695d;
 
   /* Primary accent: bronze */
   --color-bronze-100: #faead4;
@@ -130,6 +130,17 @@
   --color-board-glow: #ffb45e;
 }
 
+/* The match screen is a table under lamplight: soot and cast iron, as on the painted board. */
+html:has(.game-bg) {
+  --color-soot-950: #0b0806;
+  --color-soot-900: #120d0a;
+  --color-soot-850: #17110d;
+  --color-soot-800: #1d1611;
+  --color-soot-700: #291f18;
+  --color-soot-600: #372a20;
+  --color-soot-500: #4d3b2c;
+}
+
 /* ==========================================================================
    BASE
    ========================================================================== */
@@ -181,187 +192,71 @@ body {
    Small, reusable building blocks shared by several components.
    ========================================================================== */
 @layer components {
-  /* A riveted metal plate: the default panel surface. */
+  /* A panel: flat, one thin line around it. */
   .plate {
-    @apply relative rounded-2xl border border-bronze-500/25 bg-soot-900/80 shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(243_210_168/0.08)] backdrop-blur-md;
+    @apply relative rounded-lg border border-bronze-400/25 bg-soot-900;
   }
 
-  /* Four little rivets in the corners of any positioned element. */
-  .rivets::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    --rivet: radial-gradient(
-      circle,
-      var(--color-bronze-300) 0,
-      var(--color-bronze-600) 1.6px,
-      transparent 2.4px
-    );
-    background:
-      var(--rivet) 10px 10px / 6px 6px no-repeat,
-      var(--rivet) calc(100% - 10px) 10px / 6px 6px no-repeat,
-      var(--rivet) 10px calc(100% - 10px) / 6px 6px no-repeat,
-      var(--rivet) calc(100% - 10px) calc(100% - 10px) / 6px 6px no-repeat;
-    opacity: 0.7;
+  /* On the match screen the panels are cast iron (art in assets/ui). */
+  html:has(.game-bg) .iron {
+    background-color: var(--color-soot-900);
+    background-image: linear-gradient(180deg, rgb(243 210 168 / 0.05), rgb(0 0 0 / 0.3)), url('../assets/ui/iron_panel_tile.png');
+    background-size:
+      auto,
+      256px 256px;
+    box-shadow: 0 18px 50px -20px rgb(0 0 0 / 0.85);
   }
 
-  /* Round icon button used in the top bar and panel headers. */
+  /* Headings: the Clarendon, in sentence case. */
+  .heading {
+    @apply font-heading font-semibold text-parchment-50;
+    text-wrap: balance;
+  }
+  .page-title {
+    @apply font-heading font-semibold text-parchment-50;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* The small label over a field or a figure. */
+  .eyebrow {
+    @apply text-sm font-medium text-parchment-300;
+  }
+
+  /* Icon button in panel headers. */
   .icon-btn {
-    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-bronze-500/40 bg-linear-to-b from-soot-700 to-soot-850 text-lg text-parchment-100 shadow-[inset_0_1px_0_rgb(243_210_168/0.15),0_4px_14px_-6px_rgb(0_0_0/0.9)] transition duration-150 select-none hover:border-bronze-300/70 hover:text-parchment-50 hover:shadow-[inset_0_1px_0_rgb(243_210_168/0.2),0_0_18px_-4px_rgb(255_157_77/0.55)] active:scale-95;
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-bronze-400/30 bg-soot-800 text-lg text-parchment-100 transition-colors duration-150 select-none hover:border-bronze-300/70 hover:text-parchment-50;
   }
 
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-display text-base font-bold tracking-[0.12em] uppercase transition duration-150 select-none active:translate-y-px disabled:pointer-events-none disabled:opacity-40;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 font-sans text-base leading-tight font-semibold transition-colors duration-150 select-none disabled:pointer-events-none disabled:opacity-40;
   }
 
   /* Use together with .btn, e.g. className="btn btn-primary". */
   .btn-primary {
-    @apply bg-linear-to-b from-brass-300 via-bronze-400 to-bronze-600 text-soot-950 shadow-[0_3px_0_var(--color-bronze-800),0_8px_20px_-8px_rgb(255_122_26/0.7)] hover:brightness-110 active:shadow-[0_1px_0_var(--color-bronze-800)];
+    @apply bg-brass-400 text-soot-950 hover:bg-brass-300 active:bg-brass-500;
   }
 
   .btn-ghost {
-    @apply border border-bronze-500/35 bg-soot-800/60 text-parchment-200 hover:border-bronze-300/60 hover:text-parchment-50;
+    @apply border border-parchment-300/35 bg-transparent text-parchment-100 hover:border-parchment-200/70 hover:bg-soot-700/50 hover:text-parchment-50;
   }
 
-  /* Tints a color emoji (e.g. 👥) toward bronze so it matches the theme. */
-  .emoji-bronze {
-    filter: grayscale(1) sepia(1) saturate(2.2) brightness(1.05);
-  }
-
-  /* Small uppercase eyebrow label above headings. */
-  .eyebrow {
-    @apply font-display text-xs font-semibold tracking-[0.3em] text-bronze-300/80 uppercase;
-  }
-
-  /* Metallic gradient text for headings. */
-  .metal-text {
-    @apply bg-linear-to-b from-brass-200 via-bronze-400 to-bronze-500 bg-clip-text text-transparent;
-    background-size: 100% 220%;
-  }
-
-  /* ---- Lobby surfaces (art in assets/ui) --------------------------------- */
-
-  /* Cast iron: the seamless iron texture under a plate. Use as "plate rivets iron". */
-  .iron {
-    background-color: var(--color-soot-900);
-    background-image:
-      linear-gradient(180deg, rgb(243 210 168 / 0.05), rgb(0 0 0 / 0.3)),
-      url('../assets/ui/iron_panel_tile.png');
-    background-size:
-      auto,
-      256px 256px;
-    border-color: color-mix(in oklab, var(--color-bronze-500) 30%, transparent);
-    box-shadow:
-      0 18px 50px -20px rgb(0 0 0 / 0.85),
-      inset 0 1px 0 rgb(243 210 168 / 0.1),
-      inset 0 0 28px rgb(0 0 0 / 0.55);
-    backdrop-filter: none;
-  }
-
-  /* Large riveted panel: a 9-slice frame (48 px slices) drawn at half size. Content needs 1.5rem+ padding. */
-  .iron-framed {
-    border: 1px solid transparent;
-    border-radius: 10px;
-    border-image: url('../assets/ui/iron_panel_framed.png') 48 fill / 24px / 0 round;
-    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.9);
-  }
-
-  /*
-   * Primary brass button: a 9-slice plate (40 px slices) that swaps art on
-   * hover and press. Only for the main actions (Play, Start match); other
-   * buttons use .btn. The two unused plates are loaded as zero-size
-   * backgrounds, so hovering never waits for an image.
-   */
+  /* The one main action on a screen (Play, Start match). */
   .btn-brass {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0.5rem 1.75rem;
-    border: 1px solid transparent;
-    border-image: url('../assets/ui/button_brass_normal.webp') 40 fill / 20px / 0 stretch;
-    background:
-      url('../assets/ui/button_brass_hover.webp') 0 0 / 0 0 no-repeat,
-      url('../assets/ui/button_brass_pressed.webp') 0 0 / 0 0 no-repeat;
-    color: #140c05;
-    font-family: var(--font-engraved);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    line-height: 1;
-    text-transform: uppercase;
-    text-shadow: 0 1px 0 rgb(255 244 214 / 0.7);
-    white-space: nowrap;
-    user-select: none;
-    transition:
-      transform 0.1s ease,
-      filter 0.15s ease;
-  }
-  .btn-brass:not(:disabled):hover {
-    border-image-source: url('../assets/ui/button_brass_hover.webp');
-    filter: drop-shadow(0 0 14px rgb(255 157 77 / 0.45));
-  }
-  .btn-brass:not(:disabled):active {
-    border-image-source: url('../assets/ui/button_brass_pressed.webp');
-    transform: translateY(1px);
-    filter: none;
-  }
-  .btn-brass:focus-visible {
-    outline: 2px solid var(--color-ember-400);
-    outline-offset: 3px;
-  }
-  .btn-brass:disabled {
-    cursor: not-allowed;
-    filter: grayscale(0.7) brightness(0.65);
+    @apply inline-flex min-h-13 items-center justify-center gap-2.5 rounded-md bg-brass-400 px-7 py-2 font-heading leading-none font-semibold whitespace-nowrap text-soot-950 transition-colors duration-150 select-none hover:bg-brass-300 active:bg-brass-500 disabled:cursor-not-allowed disabled:opacity-45;
   }
 
-  /* Small "Coming soon" tag for features that need a server Bronze doesn't have. */
-  .soon-tag {
-    @apply inline-flex items-center rounded-full border border-bronze-400/40 bg-soot-950/70 px-2 py-0.5 font-display text-[0.65rem] leading-none font-bold tracking-[0.18em] whitespace-nowrap text-brass-300 uppercase;
-  }
-
-  /* A page title: display capitals in the logo's brass (one band per line), a 1 px dark outline and a soft shadow. */
-  .page-title {
+  /* On the match screen the buttons are narrow: the condensed face. */
+  html:has(.game-bg) .brass-play .btn {
     font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    background-image: linear-gradient(180deg, #fbe3a4 0%, #d09a48 45%, #8f5a1f 55%, #c7883a 100%);
-    background-size: 100% 1lh;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(1px 0 0 #1a0f06) drop-shadow(-1px 0 0 #1a0f06) drop-shadow(0 1px 0 #1a0f06) drop-shadow(0 -1px 0 #1a0f06)
-      drop-shadow(0 4px 10px rgb(0 0 0 / 0.75));
+    font-weight: 700;
+    letter-spacing: 0.03em;
   }
 
-  /*
-   * Over a painted page background (any page with a PageBackground), panels
-   * let a hint of the painting through: the same iron at 90 %, lightly
-   * blurred. The match screen and the map board keep their solid panels.
-   */
-  :where(html:has(.page-bg)) .plate {
-    background-color: color-mix(in oklab, var(--color-soot-900) 90%, transparent);
-    backdrop-filter: blur(3px);
-  }
-  :where(html:has(.page-bg)) .iron {
-    background-color: transparent;
-    background-image:
-      linear-gradient(180deg, rgb(243 210 168 / 0.05), rgb(0 0 0 / 0.3)),
-      url('../assets/ui/iron_panel_tile_glass.webp');
-    backdrop-filter: blur(3px);
-  }
-  :where(html:has(.page-bg)) .iron-framed {
-    border-image-source: url('../assets/ui/iron_panel_framed_glass.webp');
-    backdrop-filter: blur(3px);
-  }
-  /* Ghost buttons can sit straight on the painting: give them the same 90 % ground. */
-  :where(html:has(.page-bg)) .btn-ghost {
-    background-color: color-mix(in oklab, var(--color-soot-800) 90%, transparent);
+  /* Small "Coming soon" note. */
+  .soon-tag {
+    @apply text-xs font-medium whitespace-nowrap text-parchment-400;
   }
 }
 
@@ -480,13 +375,7 @@ dialog.bz-dialog--sheet-bottom {
 .bz-range::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--color-bronze-300),
-    var(--color-ember-500) var(--fill),
-    var(--color-soot-600) var(--fill)
-  );
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.6);
+  background: linear-gradient(to right, var(--color-brass-400) var(--fill), var(--color-soot-600) var(--fill));
 }
 .bz-range::-moz-range-track {
   height: 6px;
@@ -497,7 +386,7 @@ dialog.bz-dialog--sheet-bottom {
 .bz-range::-moz-range-progress {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(to right, var(--color-bronze-300), var(--color-ember-500));
+  background: var(--color-brass-400);
 }
 .bz-range::-webkit-slider-thumb {
   appearance: none;
@@ -506,8 +395,8 @@ dialog.bz-dialog--sheet-bottom {
   margin-top: -7px;
   border-radius: 50%;
   border: 2px solid var(--color-soot-900);
-  background: radial-gradient(circle at 35% 30%, var(--color-brass-200), var(--color-bronze-500) 70%);
-  box-shadow: 0 0 0 1px var(--color-bronze-400), 0 2px 8px rgb(0 0 0 / 0.6);
+  background: var(--color-brass-300);
+  box-shadow: 0 0 0 1px var(--color-bronze-400);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .bz-range::-moz-range-thumb {
@@ -515,13 +404,13 @@ dialog.bz-dialog--sheet-bottom {
   height: 16px;
   border-radius: 50%;
   border: 2px solid var(--color-soot-900);
-  background: radial-gradient(circle at 35% 30%, var(--color-brass-200), var(--color-bronze-500) 70%);
-  box-shadow: 0 0 0 1px var(--color-bronze-400), 0 2px 8px rgb(0 0 0 / 0.6);
+  background: var(--color-brass-300);
+  box-shadow: 0 0 0 1px var(--color-bronze-400);
 }
 .bz-range:hover::-webkit-slider-thumb,
 .bz-range:focus-visible::-webkit-slider-thumb {
   transform: scale(1.15);
-  box-shadow: 0 0 0 1px var(--color-bronze-300), 0 0 14px rgb(255 157 77 / 0.7);
+  box-shadow: 0 0 0 1px var(--color-bronze-300);
 }
 
 /* Hide scrollbars on horizontally scrolling rows (still scrollable). */
@@ -535,6 +424,20 @@ dialog.bz-dialog--sheet-bottom {
 /* ==========================================================================
    PAINTED PAGE BACKGROUNDS (src/components/theme/PageBackground.tsx)
    ========================================================================== */
+/* On the lobby's pages the painting is a band across the top, fading into the page. */
+.page-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 13rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.85) 35%, transparent);
+}
+@media (min-width: 48rem) {
+  .page-band {
+    height: 20rem;
+  }
+}
+
 /* Fades in over the soot ground once loaded, so a page never flashes. */
 .page-bg-img {
   opacity: 0;

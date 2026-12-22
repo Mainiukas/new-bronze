@@ -29,7 +29,7 @@ const onlineWords: OnlineWords = {
   join: { title: 'Prisijungti su kodu', label: 'Kvietimo kodas', placeholder: 'ABCDEF', button: 'Prisijungti' },
   quick: {
     title: 'Greitas žaidimas',
-    text: 'Surasime panašaus reitingo žaidėjų (viešas, reitinguojamas Įprastas žaidimas).',
+    text: 'Surasime panašaus reitingo žaidėjų viešam, reitinguojamam žaidimui.',
     button: 'Ieškoti žaidimo',
     searching: (range, seconds) => `Ieškoma žaidėjų ±${range} reitingo ribose… ${seconds} s`,
     cancel: 'Nebeieškoti',
@@ -105,7 +105,7 @@ const onlineWords: OnlineWords = {
     tipUnknown: 'Reitingo dar nėra.',
     howTitle: 'Kaip skaičiuojamas reitingas',
     how: 'Reitingas skaičiuojamas Glicko-2 sistema, kaip chess.com, atskirai kiekvienam žemėlapiui ir žaidėjų skaičiui: 2, 3 ir 4 žaidėjų žaidimai turi atskirus reitingus, ir skaičiuojami tik žaidimai tarp žmonių. Po reitinguojamo žaidimo kiekviena žaidėjų pora vertinama kaip dvikova pagal užimtą vietą: aukštesnė vieta – pergalė, ta pati vieta – lygiosios. Įprasti žaidimai skaičiuojami pilnai, Blitz – 70 %, Bullet – 40 %. Reitingas rodomas su „?“, kol jis preliminarus: per pirmuosius 10 reitinguojamų žaidimų arba po ilgos pertraukos.',
-    whenRated: 'Reitinguojami: vieši Įprasti žaidimai tarp žmonių, baigti įprastai arba pasidavus. Nereitinguojami: privatūs žaidimai (nebent šeimininkas pažymi „Reitinguojamas“), žaidimai su robotais, mokymas ir pirmajame rate atšaukti žaidimai.',
+    whenRated: 'Reitinguojami: vieši žaidimai tarp žmonių, baigti įprastai arba pasidavus. Nereitinguojami: privatūs žaidimai (nebent šeimininkas pažymi „Reitinguojamas“), žaidimai su robotais, mokymas ir pirmajame rate atšaukti žaidimai.',
     change: (delta) => `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`,
   },
   social: {
@@ -187,6 +187,7 @@ const onlineWords: OnlineWords = {
     'signed-out': 'Prisijunkite iš naujo, kad galėtumėte žaisti toliau.',
     'no-username': 'Pirmiausia pasirinkite vartotojo vardą.',
     'not-set-up': 'Žaidimas internetu šioje svetainėje dar neįjungtas.',
+    'mode-unavailable': 'Žaidimo serveris dar neturi šio režimo. Bandykite „Normal“.',
     'bots-private': 'Robotai gali žaisti tik privačiuose žaidimuose.',
     forfeited: 'Jūs pasidavėte šiame žaidime.',
     'no-player': 'Tokio žaidėjo nėra.',

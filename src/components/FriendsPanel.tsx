@@ -6,7 +6,7 @@ import { gameRequest, onlineAvailable } from '../online/client'
 import { useOnlineErrors } from '../online/useOnlineErrors'
 import type { FriendStatus, FriendsView, Request } from '../server/types'
 import { useAccountAccess } from '../hooks/useAccountAccess'
-import { IconEye, IconUserPlus, IconUsers } from './icons'
+import { IconEye, IconUserPlus } from './icons'
 import { LockPill } from './LockPill'
 import { VerifyPill } from './VerifyEmail'
 
@@ -26,10 +26,9 @@ export function FriendsPanel() {
   const access = useAccountAccess()
   const ready = onlineAvailable && access === 'ready'
   return (
-    <section aria-labelledby="friends-title" className="plate rivets iron flex flex-col p-4" data-testid="friends-panel">
+    <section aria-labelledby="friends-title" className="plate flex flex-col p-4" data-testid="friends-panel">
       <header className="flex items-center gap-2.5">
-        <IconUsers className="size-5 text-bronze-300" />
-        <h2 id="friends-title" className="flex-1 font-display text-lg font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="friends-title" className="flex-1 font-heading text-lg font-semibold text-parchment-50">
           {t.friends.title}
         </h2>
         {access === 'guest' ? <LockPill /> : access === 'unverified' ? <VerifyPill /> : !onlineAvailable ? <span className="soon-tag">{t.common.comingSoon}</span> : null}
@@ -37,11 +36,8 @@ export function FriendsPanel() {
       {ready ? (
         <Friends />
       ) : (
-        <div className="flex flex-col items-center px-2 py-6 text-center">
-          <span className="mb-3 grid size-16 place-items-center rounded-full border border-dashed border-bronze-500/40 bg-soot-950/50">
-            <IconUsers className="size-8 text-bronze-400/70" />
-          </span>
-          <p className="font-display text-base font-bold tracking-[0.1em] text-parchment-100 uppercase">{t.friends.none}</p>
+        <div className="pt-3">
+          <p className="text-base font-semibold text-parchment-100">{t.friends.none}</p>
           <p className="mt-1.5 text-sm leading-relaxed text-parchment-300">{access === 'guest' ? t.friends.guest : access === 'unverified' ? t.verifyEmail.needed : t.friends.noServer}</p>
         </div>
       )}
@@ -221,7 +217,7 @@ function Friends() {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-3 flex flex-col">
-      <h3 className="text-xs font-semibold tracking-[0.14em] text-brass-200 uppercase">{title}</h3>
+      <h3 className="text-xs font-semibold text-brass-200">{title}</h3>
       <ul className="flex flex-col divide-y divide-bronze-500/15">{children}</ul>
     </div>
   )

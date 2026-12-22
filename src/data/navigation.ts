@@ -16,6 +16,7 @@ export type NavKey =
   | 'mainMenu'
   | 'online'
   | 'leaderboard'
+  | 'statistics'
   | 'tournaments'
   | 'locker'
   | 'shop'
@@ -39,6 +40,8 @@ export const PATHS = {
   online: '/online',
   /** The top 100 settled ratings, and your position. */
   leaderboard: '/leaderboard',
+  /** Your results, scores and habits over all your matches. */
+  statistics: '/statistics',
   /** A finished online game, move by move (/online/<id>/replay). */
   replay: '/online/:gameId/replay',
   /** One online game: its room before it starts, then the match (/online/<id>). */
@@ -117,14 +120,12 @@ export const AUTH_PATHS = {
 
 export const isAuthPath = (pathname: string) => (Object.values(AUTH_PATHS) as string[]).includes(pathname)
 
-/** Pages, in sidebar order. */
+/** Pages, in sidebar order. (Tournaments, the locker and the shop have nothing in them yet: they keep their addresses, but the menu waits until they do.) */
 export const NAV_TABS: readonly NavTab[] = [
   { path: PATHS.mainMenu, key: 'mainMenu', label: 'Main Menu' },
   { path: PATHS.online, key: 'online', label: 'Play online' },
+  { path: PATHS.statistics, key: 'statistics', label: 'Statistics' },
   { path: PATHS.leaderboard, key: 'leaderboard', label: 'Leaderboard' },
-  { path: PATHS.tournaments, key: 'tournaments', label: 'Tournaments' },
-  { path: PATHS.locker, key: 'locker', label: 'Locker' },
-  { path: PATHS.shop, key: 'shop', label: 'Shop' },
   { path: PATHS.achievements, key: 'achievements', label: 'Achievements' },
 ]
 

@@ -96,6 +96,7 @@ const brassWords: BrassWords = {
   undo: 'Rückgängig',
   confirmTurn: 'Zug bestätigen',
   clockTitle: (time: string): string => `Noch ${time} auf der Uhr`,
+  outOfTime: (name: string): string => `${name}: Zeit abgelaufen. Ein Computer spielt weiter, und dieser Platz wird Letzter.`,
   /** The large card preview: what the card allows. */
   allowsLocation: (town) => `In ${town} bauen`,
   allowsIndustry: (industry) => `${industry} überall in deinem Netz bauen`,

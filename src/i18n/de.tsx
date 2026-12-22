@@ -9,6 +9,8 @@ import { pluralizer } from './languages'
 import accountWords from './account/de'
 import brassWords from './brass/de'
 import onlineWords from './online/de'
+import rulesWords from './rules/de'
+import statisticsWords from './statistics/de'
 import tutorialWords from './tutorial/de'
 import welcomeWords from './welcome/de'
 import type { Messages } from './messages'
@@ -58,7 +60,7 @@ const de: Messages = {
   },
   brand: {
     home: 'Bronze: Hauptmenü',
-    tagline: 'Bauen · Verbinden · Industrialisieren',
+    tagline: 'Ein Brettspiel um Kanäle und Eisenbahnen',
   },
   nav: {
     lobby: 'Lobby',
@@ -71,6 +73,7 @@ const de: Messages = {
     achievements: 'Erfolge',
     online: 'Online spielen',
     leaderboard: 'Bestenliste',
+    statistics: 'Statistik',
     board: 'Kartenbrett',
     howToPlay: 'Spielanleitung',
     settings: 'Einstellungen',
@@ -135,11 +138,11 @@ const de: Messages = {
     pending: 'Ausstehend',
   },
   modes: {
-    normal: { name: 'Normal', description: 'Ganze Karte, alle Regeln. Die komplette Industrie-Saga.' },
-    blitz: { name: 'Blitz', description: 'Kleinere Karte, kürzere Zeit. Jede Entscheidung zählt.' },
-    bullet: { name: 'Bullet', description: 'Kleinste Karte, sehr wenig Zeit. Bau nach Gefühl.' },
+    normal: { name: 'Normal', description: 'Die ganze Karte und alle Regeln.' },
+    blitz: { name: 'Blitz', description: 'Die äußeren Städte sind geschlossen. Passt in eine Mittagspause.' },
+    bullet: { name: 'Bullet', description: 'Nur die Städte in der Mitte, mit kurzer Uhr. In zehn Minuten vorbei.' },
     mapSize: { full: 'Ganze Karte', reduced: 'Verkleinerte Karte', compact: 'Kompakte Karte' },
-    clock: (minutes: number, seconds: number) => `${minutes} Min. + ${seconds} s pro Zug`,
+    clock: (time: string, seconds: number) => `${time} + ${seconds} s pro Zug`,
   },
   maps: {
     'wales-and-the-west': {
@@ -168,7 +171,7 @@ const de: Messages = {
     seatName: (seat: number) => `Name auf Platz ${seat}`,
     playedBy: (seat: number) => `Platz ${seat} spielt`,
     human: 'Mensch',
-    ai: 'KI',
+    ai: 'Computer',
     seatColour: (seat: number) => `Farbe von Platz ${seat}`,
     colourSwapLabel: (colour: string, seat: number) => `${colour} (mit Platz ${seat} tauschen)`,
     colourSwapTitle: (colour: string, seat: number) => `${colour}: vergeben an Platz ${seat}; wählen tauscht die Farben`,
@@ -462,95 +465,8 @@ const de: Messages = {
     offset: (x: number, y: number) => `Schild versetzt um ${x}%, ${y}%`,
     startsAt: (price: number) => `beginnt bei £${price}`,
   },
-  rules: {
-    title: 'Regeln',
-    goal: {
-      title: 'Ziel',
-      body: (r: Rules): ReactNode => (
-        <>
-          Hab am Ende der letzten Runde die höchste Summe: die <strong className="text-brass-300">im Spiel erworbenen ★</strong>, plus 1★ für je £
-          {r.moneyPerPrestige} in deinem Besitz, plus {r.hubBonus}★ für jeden Handelsknoten in deinem Netz. Bei Gleichstand gewinnt, wer mehr Geld hat; ist
-          auch das gleich, wird der Sieg geteilt.
-        </>
-      ),
-    },
-    setup: {
-      title: 'Aufbau und Modi',
-      body: (maxPlayers: number) =>
-        `2–${maxPlayers} Spieler, jeweils Mensch oder Computer (leicht, normal oder schwer), jeder mit eigener Farbe. Alle beginnen mit dem Geld des Modus, ohne Kohle, ohne Eisen und ohne ★. Runde 1 wird in Platzreihenfolge gespielt; jede Runde rückt der erste Platz um eins weiter.`,
-      columns: ['Modus', 'Karte', 'Runden', 'Eisenbahn-Ära ab', 'Geld', 'Zugzeit'],
-      rings: { full: 'Ganze Karte', reduced: 'Ringe 1–2', compact: 'Nur Ring 1' },
-      round: (n: number) => `Runde ${n}`,
-      faded: 'Orte außerhalb der Ringe des Modus und ihre Verbindungen sind blass gezeichnet und gehören nicht zur Partie. Der Timer lässt sich in den Einstellungen abschalten.',
-    },
-    turn: {
-      title: (n: number) => `Dein Zug: ${n} Aktionen`,
-      intro: 'Du kannst deinen Zug früher beenden. Läuft die Zugzeit ab, verfallen deine übrigen Aktionen.',
-      build: {
-        name: 'Industrie bauen',
-        body: (railOnly: string) =>
-          `Auf einem freien, passenden Bauplatz in einer Stadt deines Netzes. Dein allererster Bau der Partie darf überall stehen. In ${railOnly} kann in der Kanal-Ära nichts gebaut werden. Zahle die Kosten und erhalte die ★ der Industrie.`,
-      },
-      link: {
-        name: 'Verbindung bauen',
-        body: (canal: string, rail: string, prestige: number) =>
-          `Eine noch nicht gebaute Strecke, die es in der aktuellen Ära gibt und die dein Netz berührt (vor deinem ersten Bau: überall). Ein Kanal kostet ${canal}, eine Eisenbahn ${rail}. +${prestige}★, und die Verbindung gehört dir.`,
-      },
-      ship: {
-        name: 'Verschiffen',
-        intro: 'Wähle eine deiner Industrien und einen Markt, den sie erreicht:',
-        sources: [
-          'eine Baumwollspinnerei schickt ihre ganze Baumwolle zu einem Knoten, der Baumwolle kauft, oder zu einem beliebigen Hafen (deinem oder dem eines anderen);',
-          'ein Kohlebergwerk schickt die ganze Kohle deines Lagers zu einem Knoten, der Kohle kauft;',
-          'eine Eisenhütte schickt das ganze Eisen deines Lagers zu einem Knoten, der Eisen kauft.',
-        ],
-        body: (r: Rules) =>
-          `Waren reisen über gebaute Verbindungen der aktuellen Ära, egal wessen; Industrie und Markt dürfen in derselben Stadt liegen. Genommen wird der Weg mit den wenigsten gegnerischen Verbindungen, dann der kürzeste. Jede gegnerische Verbindung kostet £${r.toll} Maut an ihren Besitzer. Ein Knoten zahlt seinen aktuellen Preis pro Einheit, und der Preis fällt mit jeder verkauften Einheit um £${r.priceDropPerGoods} (nie unter £${r.priceFloor}): Bei £6 bringen drei Einheiten £6 + £5 + £4. Ein Hafen zahlt £${r.portPrice} pro Einheit; im Hafen eines anderen zahlst du ihm £${r.portFee} pro Einheit. Du erhältst +1★ pro Einheit, doppelt, wenn die Waren ${r.longHaulLinks} oder mehr Verbindungen genutzt haben. Du kannst nicht verschiffen, wenn dein Geld plus der Erlös Maut und Gebühren nicht deckt. Danach sind die Spinnerei bzw. dein Kohle- oder Eisenlager leer.`,
-      },
-      funds: { name: 'Geld beschaffen', body: (n: number) => `Nimm £${n}.` },
-      end: { name: 'Zug beenden', body: 'Beendet deinen Zug sofort.' },
-    },
-    industries: {
-      title: 'Industrien',
-      emptyStore: (total: number) => `(£${total} bei leerem Lager)`,
-      supply: (r: Rules) =>
-        `Kohle und Eisen, die dir für Kosten fehlen, werden für dich aus dem allgemeinen Vorrat gekauft: £${r.coalPrice} pro Kohle, £${r.ironPrice} pro Eisen. Die Preise im Spiel enthalten das. Dein Lager fasst bis zu ${r.storeCap} Kohle und ${r.storeCap} Eisen; was deine Bergwerke und Hütten darüber hinaus erzeugen, wird für £${r.coalOverflowValue} pro Kohle und £${r.ironOverflowValue} pro Eisen verkauft.`,
-    },
-    network: {
-      title: 'Dein Netz',
-      body: 'Jede Stadt, in der dir eine Industrie gehört, plus beide Enden jeder Verbindung, die dir gehört. Knoten und Haltepunkte zählen als Städte. Überall bauen darfst du nur bis zu deinem ersten Bau. Wird dein Netz später ausgelöscht (etwa weil deine einzigen Verbindungen Kanäle waren und die Eisenbahn-Ära sie entfernt hat), baust du weiterhin neben jeder Stadt, in der dir eine Industrie gehört; gehört dir auch keine Industrie, darfst du wieder überall bauen, und das Protokoll vermerkt es.',
-    },
-    roundEnd: {
-      title: 'Ende jeder Runde',
-      steps: (r: Rules) => [
-        'Die Industrien produzieren (siehe oben).',
-        `Jeder Spieler erhält £${r.baseIncome}.`,
-        `Der Preis jedes Knotens erholt sich um £${r.priceRecovery}, bis zu seinem Startpreis.`,
-        'Beginnt in der nächsten Runde die Eisenbahn-Ära, verlassen alle Kanalverbindungen das Brett. Die Besitzer behalten ihre ★, und die Industrien bleiben.',
-        'Nach der letzten Runde endet die Partie und wird gewertet.',
-      ],
-    },
-    eras: {
-      title: 'Ären und das Brett',
-      body: (railOnly: string) =>
-        `Die Partie beginnt in der Kanal-Ära. Auf dem Brett ist nur das Netz der aktuellen Ära: zuerst Kanalstrecken und „beide“ Strecken als Kanäle, dann Eisenbahnstrecken und „beide“ Strecken als Eisenbahnen. ${railOnly} (mit einer Lokomotive markiert) sind nur per Bahn erreichbar und öffnen daher in der Eisenbahn-Ära.`,
-      bubbleAlt: 'Eine leere Verbindungsblase',
-      bubble: 'Eine leere Blase: eine Verbindung, die noch niemand gebaut hat. Sie leuchtet, wenn du sie bauen kannst.',
-      hexAlt: 'Ein Verbindungs-Sechseck',
-      hex: (stops: string) => `Zwei Sechsecke markieren Haltepunkte (${stops}: Strecken führen hindurch, kein Bauen, kein Handel) und Knoten.`,
-      canalAlt: 'Ein gebauter Kanal-Spielstein',
-      canal: 'Ein gebauter Kanal in der Farbe seines Besitzers.',
-      railAlt: 'Ein gebauter Eisenbahn-Spielstein',
-      rail: 'Eine gebaute Eisenbahn in der Farbe ihres Besitzers.',
-      hubsIntro: 'Handelsknoten und was sie kaufen (der Preis auf dem Abzeichen ist der aktuelle):',
-      hub: (price: number, buys: string, railOnly: boolean) => `beginnt bei £${price}, kauft ${buys}${railOnly ? ' (nur Eisenbahn-Ära)' : ''}`,
-    },
-    practice: {
-      title: 'Übungskarten',
-      body: (maps: string) =>
-        `${maps} sind gezeichnete Karten ohne Ären: Kanäle und Eisenbahnen können jederzeit gebaut werden, und nichts wird entfernt. Ihre Handelsstädte funktionieren wie Knoten und kaufen Baumwolle, Kohle und Eisen. Alles andere ist gleich.`,
-    },
-  },
+  rules: rulesWords,
+  statistics: statisticsWords,
 
   auth: {
     username: 'Benutzername',
@@ -763,8 +679,8 @@ const de: Messages = {
     aiSpeed: 'Computertempo',
     aiSpeedHint: 'Die Pause zwischen den Aktionen eines Computerspielers.',
     speeds: { slow: 'Langsam', normal: 'Normal', fast: 'Schnell', off: 'Aus' },
-    moveTimer: 'Zugtimer',
-    moveTimerHint: 'Jeder Zug hat ein Zeitlimit; läuft es ab, verfällt der Rest des Zugs. Aus: ohne Zeitlimit spielen.',
+    moveTimer: 'Uhren',
+    moveTimerHint: 'Blitz- und Bullet-Partien auf diesem Gerät laufen mit Schachuhr. Aus: ohne Zeitlimit.',
     showLog: 'Partieprotokoll anzeigen',
     audio: 'Audio',
     sound: 'Ton',

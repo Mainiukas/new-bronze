@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { useT } from '../i18n'
 import { Dialog } from './Dialog'
 import { IconClose } from './icons'
-import { Corners } from './theme/Ornaments'
 
 interface ModalFrameProps {
   open: boolean
@@ -27,10 +26,10 @@ export function ModalFrame({ open, onClose, id, title, icon, children, footer, w
   if (open && !opened) setOpened(true)
   return (
     <Dialog open={open} onClose={onClose} labelledBy={titleId} className={wide ? 'bz-dialog--wide' : ''}>
-      <div className="plate rivets flex max-h-[calc(100dvh-2rem)] flex-col border-bronze-400/40 bg-soot-900/95">
+      <div className="plate flex max-h-[calc(100dvh-2rem)] flex-col border-bronze-400/40 bg-soot-900/95">
         <header className="flex items-center gap-3 border-b border-bronze-500/20 px-4 py-4 sm:px-6">
           {icon && <span className="text-2xl text-bronze-300">{icon}</span>}
-          <h2 id={titleId} className="metal-text flex-1 font-display text-3xl font-extrabold tracking-[0.12em] uppercase">
+          <h2 id={titleId} className="flex-1 font-heading text-3xl font-semibold">
             {title}
           </h2>
           <button type="button" onClick={onClose} className="icon-btn size-10 text-base" aria-label={t.common.closeNamed(title)}>
@@ -44,7 +43,6 @@ export function ModalFrame({ open, onClose, id, title, icon, children, footer, w
         {footer && (
           <footer className="flex flex-wrap justify-end gap-3 border-t border-bronze-500/20 px-6 py-4">{footer}</footer>
         )}
-        <Corners />
       </div>
     </Dialog>
   )

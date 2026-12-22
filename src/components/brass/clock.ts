@@ -2,7 +2,7 @@
    player to move, and beside "Your turn". The game server keeps them; the browser only counts down between
    its updates. */
 
-import { CLOCK_CRITICAL_MS, CLOCK_LOW_MS } from '../../rules/config/game'
+import { CLOCK_CRITICAL_MS, CLOCK_CRITICAL_SHARE, CLOCK_LOW_MS, CLOCK_LOW_SHARE } from '../../rules/config/game'
 
 /** An online player's chess clock: time left (ms), the clock's full time (for the ring), whether it's counting down now. */
 export interface SeatClock {
@@ -22,10 +22,10 @@ export function formatClock(ms: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
 }
 
-/** Under 2:00 the clock is amber, under 0:30 red (and pulses). */
-export function clockLevel(ms: number): 'normal' | 'low' | 'critical' {
-  if (ms < CLOCK_CRITICAL_MS) return 'critical'
-  if (ms < CLOCK_LOW_MS) return 'low'
+/** Under 2:00 the clock is amber, under 0:30 red (and pulses); sooner on a short clock (`total`: the whole clock). */
+export function clockLevel(ms: number, total = Infinity): 'normal' | 'low' | 'critical' {
+  if (ms < Math.min(CLOCK_CRITICAL_MS, total * CLOCK_CRITICAL_SHARE)) return 'critical'
+  if (ms < Math.min(CLOCK_LOW_MS, total * CLOCK_LOW_SHARE)) return 'low'
   return 'normal'
 }
 

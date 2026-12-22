@@ -313,7 +313,7 @@ function SignInsPanel() {
                 <span className="font-semibold text-parchment-100">
                   {w.device(device.browser, device.system)}
                   {record.current && (
-                    <span className="ml-2 rounded-full border border-verdigris-400/50 px-2 py-0.5 text-xs font-bold tracking-wide text-verdigris-300 uppercase">{w.thisDevice}</span>
+                    <span className="ml-2 rounded-full border border-verdigris-400/50 px-2 py-0.5 text-xs font-semibold text-verdigris-300">{w.thisDevice}</span>
                   )}
                 </span>
                 <span className="text-sm text-parchment-300">

@@ -20,7 +20,7 @@ import type { FriendsView } from '../server/types'
 import { useOnlineGame, type OnlineGame as Online } from '../online/useOnlineGame'
 import type { BrassMatch } from '../rules/match'
 import { clockNow, type SeatClock } from '../components/brass/clock'
-import { TIME_CONTROL } from '../rules/config/game'
+import { timeControl } from '../rules/config/game'
 import { useOnlineErrors } from '../online/useOnlineErrors'
 import { RatingBadge } from '../components/RatingBadge'
 
@@ -43,7 +43,7 @@ export function OnlineGame(props: OnlineGameProps) {
   if (game.error && !game.view)
     return (
       <Frame>
-        <div className="plate rivets iron mx-auto flex max-w-lg flex-col items-start gap-3 px-5 py-5">
+        <div className="plate mx-auto flex max-w-lg flex-col items-start gap-3 px-5 py-5">
           <p className="text-parchment-100">{o.errors[game.error.code] ?? o.errors.server}</p>
           <button type="button" className="btn btn-ghost" onClick={() => navigate(PATHS.online)}>
             <IconArrowLeft className="size-4" />
@@ -129,10 +129,10 @@ function GameRoom({ game, view }: { game: Online; view: GameView }) {
         </header>
 
         {view.code && (
-          <section className="plate iron flex flex-col gap-2 rounded-xl px-4 py-3" aria-label={r.invite}>
+          <section className="plate flex flex-col gap-2 rounded-xl px-4 py-3" aria-label={r.invite}>
             <div className="flex flex-wrap items-center gap-3">
               <span className="eyebrow">{r.code}</span>
-              <span className="font-display text-2xl font-extrabold tracking-[0.35em] text-brass-200" data-testid="game-code">
+              <span className="font-heading text-2xl font-semibold text-brass-200" data-testid="game-code">
                 {view.code}
               </span>
             </div>
@@ -148,7 +148,7 @@ function GameRoom({ game, view }: { game: Online; view: GameView }) {
 
         {me && view.seats.length < view.maxPlayers && <InviteFriends gameId={view.id} seated={view.seats.map((s) => s.username)} />}
 
-        <section className="plate rivets iron flex flex-col gap-1 rounded-xl px-4 py-3" aria-label={r.waiting(view.seats.length, view.maxPlayers)}>
+        <section className="plate flex flex-col gap-1 rounded-xl px-4 py-3" aria-label={r.waiting(view.seats.length, view.maxPlayers)}>
           <p className="eyebrow">{r.waiting(view.seats.length, view.maxPlayers)}</p>
           <ul className="flex flex-col divide-y divide-bronze-500/15">
             {Array.from({ length: view.maxPlayers }, (_, i) => {
@@ -163,15 +163,15 @@ function GameRoom({ game, view }: { game: Online; view: GameView }) {
               const isMe = seat.seat === view.mySeat
               return (
                 <li key={i} className="flex min-h-14 flex-wrap items-center gap-3 py-2">
-                  <span className="relative grid size-10 place-items-center rounded-full border-2 border-bronze-400/60 bg-soot-800 font-display font-extrabold text-parchment-50 uppercase" aria-hidden="true">
+                  <span className="relative grid size-10 place-items-center rounded-full border-2 border-bronze-400/60 bg-soot-800 font-semibold text-parchment-50" aria-hidden="true">
                     {seat.bot ? <IconComputer className="size-5" /> : seat.username.charAt(0)}
                     {seat.human && <span className={`absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-soot-900 ${seat.connected ? 'bg-emerald-400' : 'bg-parchment-500'}`} />}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-display font-bold tracking-[0.04em] text-parchment-50">
+                    <p className="font-semibold text-parchment-50">
                       {seat.bot ? (seat.bot === 'easy' ? r.botEasy : r.botNormal) : seat.username}
                       {isMe && <span className="text-parchment-400"> ({r.you})</span>}
-                      {seat.host && <span className="ml-2 rounded-full border border-brass-300/60 px-2 py-px text-[0.65rem] tracking-[0.12em] text-brass-200 uppercase">{r.host}</span>}
+                      {seat.host && <span className="ml-2 rounded-full border border-brass-300/60 px-2 py-px text-xs text-brass-200">{r.host}</span>}
                     </p>
                     <p className="flex items-center gap-1 text-xs text-parchment-400">
                       {seat.human && <RatingBadge rating={seat.rating} provisional={seat.provisional} rd={seat.ratingRd} games={seat.gamesPlayed} className="text-parchment-200" />}
@@ -179,7 +179,7 @@ function GameRoom({ game, view }: { game: Online; view: GameView }) {
                     </p>
                   </div>
                   {!seat.host && (
-                    <span className={`inline-flex items-center gap-1 font-display text-xs font-bold tracking-[0.12em] uppercase ${seat.ready ? 'text-emerald-300' : 'text-parchment-400'}`}>
+                    <span className={`inline-flex items-center gap-1 text-xs font-semibold ${seat.ready ? 'text-emerald-300' : 'text-parchment-400'}`}>
                       {seat.ready && <IconCheck className="size-3.5" />}
                       {seat.ready ? r.ready : r.notReady}
                     </span>
@@ -246,7 +246,7 @@ function GameRoom({ game, view }: { game: Online; view: GameView }) {
 }
 
 function Badge({ children, strong = false }: { children: ReactNode; strong?: boolean }) {
-  return <span className={`rounded-full border px-2.5 py-0.5 font-display tracking-[0.12em] uppercase ${strong ? 'border-brass-300/60 text-brass-200' : 'border-parchment-500/40 text-parchment-300'}`}>{children}</span>
+  return <span className={`rounded-full border px-2.5 py-0.5 ${strong ? 'border-brass-300/60 text-brass-200' : 'border-parchment-500/40 text-parchment-300'}`}>{children}</span>
 }
 
 /** Friends who are online, each with Invite: they find it in their friends panel. */
@@ -279,7 +279,7 @@ function InviteFriends({ gameId, seated }: { gameId: string; seated: string[] })
   }
   const online = (friends ?? []).filter((f) => f.online && !seated.includes(f.username))
   return (
-    <section className="plate iron flex flex-col gap-1 rounded-xl px-4 py-3" aria-labelledby="invite-friends" data-testid="invite-friends">
+    <section className="plate flex flex-col gap-1 rounded-xl px-4 py-3" aria-labelledby="invite-friends" data-testid="invite-friends">
       <h2 id="invite-friends" className="eyebrow">
         {s.inviteTitle}
       </h2>
@@ -322,7 +322,7 @@ function OnlineMatch({ game, view, settings, onOpenRules, onOpenSettings, overla
   const clocks: Record<number, SeatClock> = {}
   for (const s of view.seats) {
     const running = view.status === 'playing' && view.turn?.seat === s.seat && !s.forfeited
-    clocks[s.seat] = { ms: clockNow(s.clockMs, running, view.turn?.startedAt ?? 0, now), total: TIME_CONTROL[view.mode].baseMs, running, timeouts: s.timeouts }
+    clocks[s.seat] = { ms: clockNow(s.clockMs, running, view.turn?.startedAt ?? 0, now), total: timeControl(view.mode, view.seats.length).baseMs, running, timeouts: s.timeouts }
   }
 
   const notes: string[] = []
@@ -336,7 +336,7 @@ function OnlineMatch({ game, view, settings, onOpenRules, onOpenSettings, overla
   const banner = (
     <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex flex-col items-center gap-1.5 px-3">
       {spectating && (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/90 px-3 py-1 font-display text-xs font-bold tracking-[0.12em] text-brass-200 uppercase">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/90 px-3 py-1 text-xs font-semibold text-brass-200">
           <IconEye className="size-3.5" />
           {o.game.watching}
         </span>
@@ -449,8 +449,8 @@ export function JoinInvite() {
 
   return (
     <Frame>
-      <div className="plate rivets iron mx-auto flex max-w-lg flex-col items-start gap-3 px-5 py-5">
-        <h1 className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">{o.room.title(code.toUpperCase())}</h1>
+      <div className="plate mx-auto flex max-w-lg flex-col items-start gap-3 px-5 py-5">
+        <h1 className="font-heading text-2xl font-semibold text-parchment-50">{o.room.title(code.toUpperCase())}</h1>
         {access === 'unverified' ? (
           <p className="text-parchment-200">{t.verifyEmail.needed}</p>
         ) : access === 'guest' ? (

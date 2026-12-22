@@ -155,7 +155,7 @@ export function PhonePanel() {
         <form onSubmit={submitNumber} noValidate className="flex flex-col gap-2">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
             <div>
-              <label htmlFor={countryId} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+              <label htmlFor={countryId} className="mb-1.5 block text-sm font-semibold text-parchment-200">
                 {w.country}
               </label>
               <div className="relative">

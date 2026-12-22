@@ -57,7 +57,7 @@ function VisibilityChoice({ label, value, disabled, onChange }: { label: string;
   const id = useId()
   return (
     <fieldset className="flex flex-col gap-2" aria-describedby={`${id}-desc`}>
-      <legend className="mb-1 font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{label}</legend>
+      <legend className="mb-1 text-sm font-semibold text-parchment-200">{label}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {OPTIONS.map((option) => (
           <label

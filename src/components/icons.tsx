@@ -286,6 +286,14 @@ export function IconTrophy(props: IconProps) {
   )
 }
 
+export function IconChart(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 21h18M6 21v-7M11 21V9M16 21v-5M21 21V4" />
+    </Svg>
+  )
+}
+
 export function IconPodium(props: IconProps) {
   return (
     <Svg {...props}>

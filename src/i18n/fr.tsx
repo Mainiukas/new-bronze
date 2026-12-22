@@ -9,6 +9,8 @@ import { pluralizer } from './languages'
 import accountWords from './account/fr'
 import brassWords from './brass/fr'
 import onlineWords from './online/fr'
+import rulesWords from './rules/fr'
+import statisticsWords from './statistics/fr'
 import tutorialWords from './tutorial/fr'
 import welcomeWords from './welcome/fr'
 import type { Messages } from './messages'
@@ -59,7 +61,7 @@ const fr: Messages = {
   },
   brand: {
     home: 'Bronze : menu principal',
-    tagline: 'Bâtir · Relier · Industrialiser',
+    tagline: 'Un jeu de plateau de canaux et de chemins de fer',
   },
   nav: {
     lobby: 'Salon',
@@ -72,6 +74,7 @@ const fr: Messages = {
     achievements: 'Succès',
     online: 'Jouer en ligne',
     leaderboard: 'Classement général',
+    statistics: 'Statistiques',
     board: 'Plateau',
     howToPlay: 'Comment jouer',
     settings: 'Paramètres',
@@ -136,11 +139,11 @@ const fr: Messages = {
     pending: 'En attente',
   },
   modes: {
-    normal: { name: 'Normal', description: 'Carte entière, règles complètes. Toute la saga industrielle.' },
-    blitz: { name: 'Blitz', description: 'Carte plus petite, temps plus court. Chaque décision compte.' },
-    bullet: { name: 'Bullet', description: 'La plus petite carte, très peu de temps. Construisez à l’instinct.' },
+    normal: { name: 'Normal', description: 'Toute la carte et toutes les règles.' },
+    blitz: { name: 'Blitz', description: 'Les villes extérieures sont fermées. Une partie tient dans la pause déjeuner.' },
+    bullet: { name: 'Bullet', description: 'Seulement les villes du centre, avec peu de temps. Fini en dix minutes.' },
     mapSize: { full: 'Carte entière', reduced: 'Carte réduite', compact: 'Carte compacte' },
-    clock: (minutes: number, seconds: number) => `${minutes} min + ${seconds} s par tour`,
+    clock: (time: string, seconds: number) => `${time} + ${seconds} s par tour`,
   },
   maps: {
     'wales-and-the-west': {
@@ -169,7 +172,7 @@ const fr: Messages = {
     seatName: (seat: number) => `Nom de la place ${seat}`,
     playedBy: (seat: number) => `Qui joue la place ${seat}`,
     human: 'Humain',
-    ai: 'IA',
+    ai: 'Ordinateur',
     seatColour: (seat: number) => `Couleur de la place ${seat}`,
     colourSwapLabel: (colour: string, seat: number) => `${colour} (échanger avec la place ${seat})`,
     colourSwapTitle: (colour: string, seat: number) => `${colour} : prise par la place ${seat} ; la choisir échange les couleurs`,
@@ -462,95 +465,8 @@ const fr: Messages = {
     offset: (x: number, y: number) => `plaque décalée de ${x} %, ${y} %`,
     startsAt: (price: number) => `départ à £${price}`,
   },
-  rules: {
-    title: 'Règles',
-    goal: {
-      title: 'But',
-      body: (r: Rules): ReactNode => (
-        <>
-          Avoir le plus haut total à la fin de la dernière manche : les <strong className="text-brass-300">★ gagnées</strong> en jeu, plus 1★ par tranche de £
-          {r.moneyPerPrestige} détenue, plus {r.hubBonus}★ par pôle commercial de votre réseau. En cas d’égalité, le plus riche l’emporte ; si l’argent est aussi à
-          égalité, la victoire est partagée.
-        </>
-      ),
-    },
-    setup: {
-      title: 'Mise en place et modes',
-      body: (maxPlayers: number) =>
-        `2 à ${maxPlayers} joueurs, chacun humain ou ordinateur (facile, normal ou difficile), chacun de sa couleur. Tout le monde commence avec l’argent du mode, sans charbon, sans fer et sans ★. La manche 1 se joue dans l’ordre des places ; à chaque manche, la première place avance d’un cran.`,
-      columns: ['Mode', 'Carte', 'Manches', 'Ère du rail dès', 'Argent', 'Chrono du tour'],
-      rings: { full: 'Carte entière', reduced: 'Anneaux 1–2', compact: 'Anneau 1 seul' },
-      round: (n: number) => `manche ${n}`,
-      faded: 'Les lieux hors des anneaux du mode, et leurs liaisons, sont estompés et ne font pas partie de la partie. Le chrono peut être désactivé dans les Paramètres.',
-    },
-    turn: {
-      title: (n: number) => `Votre tour : ${n} actions`,
-      intro: 'Vous pouvez finir votre tour plus tôt. Si le chrono s’écoule, les actions restantes sont perdues.',
-      build: {
-        name: 'Construire une industrie',
-        body: (railOnly: string) =>
-          `Sur un emplacement libre qui l’accepte, dans une ville de votre réseau. Votre toute première construction de la partie peut se faire n’importe où. Rien ne peut être construit à ${railOnly} pendant l’ère des canaux. Payez le coût et gagnez les ★ de l’industrie.`,
-      },
-      link: {
-        name: 'Construire une liaison',
-        body: (canal: string, rail: string, prestige: number) =>
-          `Un tracé non construit qui existe à l’ère actuelle et touche votre réseau (n’importe où, avant votre première construction). Un canal coûte ${canal} ; une voie ferrée ${rail}. +${prestige}★, et la liaison est à vous.`,
-      },
-      ship: {
-        name: 'Expédier',
-        intro: 'Choisissez une de vos industries et un marché qu’elle peut atteindre :',
-        sources: [
-          'une filature de coton envoie tout son coton vers un pôle qui achète du coton, ou vers n’importe quel port (le vôtre ou celui d’un autre joueur) ;',
-          'une mine de charbon envoie tout le charbon de votre réserve vers un pôle qui achète du charbon ;',
-          'une fonderie envoie tout le fer de votre réserve vers un pôle qui achète du fer.',
-        ],
-        body: (r: Rules) =>
-          `Les marchandises passent par les liaisons construites de l’ère actuelle, quel que soit leur propriétaire ; l’industrie et le marché peuvent être dans la même ville. On prend le chemin avec le moins de liaisons adverses, puis le plus court. Chaque liaison adverse coûte un péage de £${r.toll}, payé à son propriétaire. Un pôle paie son prix actuel pour chaque unité, et le prix baisse de £${r.priceDropPerGoods} à chaque unité vendue (jamais sous £${r.priceFloor}) : à £6, trois unités rapportent £6 + £5 + £4. Un port paie £${r.portPrice} l’unité ; dans le port d’un autre joueur, vous lui payez £${r.portFee} l’unité. Vous gagnez +1★ par unité, doublé si les marchandises ont emprunté ${r.longHaulLinks} liaisons ou plus. Impossible d’expédier si votre argent plus la recette ne couvre pas les péages et droits. Ensuite, la filature ou votre réserve de charbon ou de fer est vide.`,
-      },
-      funds: { name: 'Lever des fonds', body: (n: number) => `Prenez £${n}.` },
-      end: { name: 'Finir le tour', body: 'Termine votre tour tout de suite.' },
-    },
-    industries: {
-      title: 'Industries',
-      emptyStore: (total: number) => `(£${total} avec une réserve vide)`,
-      supply: (r: Rules) =>
-        `Le charbon et le fer qui vous manquent pour un coût sont achetés pour vous à la réserve générale : £${r.coalPrice} le charbon, £${r.ironPrice} le fer. Les prix affichés en jeu l’incluent. Votre réserve contient jusqu’à ${r.storeCap} charbon et ${r.storeCap} fer ; ce que vos mines et fonderies produisent au-delà est vendu £${r.coalOverflowValue} le charbon et £${r.ironOverflowValue} le fer.`,
-    },
-    network: {
-      title: 'Votre réseau',
-      body: 'Chaque ville où vous possédez une industrie, plus les deux extrémités de chaque liaison que vous possédez. Pôles et haltes comptent comme des villes. Vous ne pouvez construire n’importe où que jusqu’à votre première construction. Si votre réseau disparaît plus tard (par exemple, vos seules liaisons étaient des canaux retirés par l’ère du rail), vous construisez encore à côté de toute ville où vous possédez une industrie ; si vous n’en possédez aucune, vous pouvez de nouveau construire n’importe où, et le journal l’indique.',
-    },
-    roundEnd: {
-      title: 'Fin de chaque manche',
-      steps: (r: Rules) => [
-        'Les industries produisent (voir plus haut).',
-        `Chaque joueur reçoit £${r.baseIncome}.`,
-        `Le prix de chaque pôle remonte de £${r.priceRecovery}, jusqu’à son prix de départ.`,
-        'Si l’ère du rail commence à la manche suivante, toutes les liaisons fluviales quittent le plateau. Les propriétaires gardent leurs ★, et les industries restent.',
-        'Après la dernière manche, la partie se termine et on compte les points.',
-      ],
-    },
-    eras: {
-      title: 'Les ères et le plateau',
-      body: (railOnly: string) =>
-        `La partie commence à l’ère des canaux. Seul le réseau de l’ère actuelle est sur le plateau : d’abord les tracés fluviaux et « mixtes » en canaux, puis les tracés ferroviaires et « mixtes » en voies ferrées. ${railOnly} (marqués d’une locomotive) ne sont accessibles que par le rail et ouvrent donc à l’ère du rail.`,
-      bubbleAlt: 'Une bulle de liaison vide',
-      bubble: 'Une bulle vide : une liaison que personne n’a construite. Elle brille quand vous pouvez la construire.',
-      hexAlt: 'Un hexagone de liaison',
-      hex: (stops: string) => `Deux hexagones marquent les haltes (${stops} : les liaisons les traversent, ni construction ni commerce) et les pôles.`,
-      canalAlt: 'Un pion de canal construit',
-      canal: 'Un canal construit, à la couleur de son propriétaire.',
-      railAlt: 'Un pion de voie ferrée construite',
-      rail: 'Une voie ferrée construite, à la couleur de son propriétaire.',
-      hubsIntro: 'Les pôles commerciaux et ce qu’ils achètent (le prix sur le badge est le prix actuel) :',
-      hub: (price: number, buys: string, railOnly: boolean) => `départ à £${price}, achète ${buys}${railOnly ? ' (ère du rail uniquement)' : ''}`,
-    },
-    practice: {
-      title: 'Cartes d’entraînement',
-      body: (maps: string) =>
-        `${maps} sont des cartes dessinées sans ères : canaux et voies ferrées peuvent être construits à tout moment et rien n’est retiré. Leurs villes marchandes fonctionnent comme des pôles et achètent coton, charbon et fer. Tout le reste est identique.`,
-    },
-  },
+  rules: rulesWords,
+  statistics: statisticsWords,
 
   auth: {
     username: 'Pseudo',
@@ -763,8 +679,8 @@ const fr: Messages = {
     aiSpeed: 'Vitesse de l’ordinateur',
     aiSpeedHint: 'La pause entre les actions d’un joueur ordinateur.',
     speeds: { slow: 'Lente', normal: 'Normale', fast: 'Rapide', off: 'Désactivée' },
-    moveTimer: 'Chrono des tours',
-    moveTimerHint: 'Chaque tour a une limite de temps ; une fois écoulée, le reste du tour est perdu. Désactivé : jeu sans limite.',
+    moveTimer: 'Pendules',
+    moveTimerHint: 'Les parties Blitz et Bullet sur cet appareil se jouent à la pendule. Désactivé : sans limite de temps.',
     showLog: 'Afficher le journal de partie',
     audio: 'Audio',
     sound: 'Son',

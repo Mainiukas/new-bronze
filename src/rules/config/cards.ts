@@ -11,12 +11,13 @@
  *
  * `unverified(label, value)` marks a number not checked against the physical
  * game yet (`verified: false`, listed in docs/TILES.md); a plain number is
- * checked. Lobby modes on a smaller map (Blitz, Bullet) only use the cards of
- * the towns on their map.
+ * checked. Blitz and Bullet only use the cards of the towns on their map, and
+ * only as many as their rounds need (modes.ts).
  */
 
 import type { BrassMap } from '../map.ts'
 import type { Card } from '../state.ts'
+import { cardsPerPlayer, MODE_RULES, type MapRing } from './modes.ts'
 import { unverified, valueOf, type IndustryId, type Maybe } from '../tileTable.ts'
 
 const check = <T,>(label: string, value: T) => unverified(label, value)
@@ -94,9 +95,13 @@ export const CARDS_REMOVED: Readonly<Record<'canal' | 'rail', Readonly<Record<2 
   rail: { 2: check('Cards removed at the start of the rail era, 2 players', 2), 3: 6, 4: 2 },
 }
 
-/** Cards put aside at the start of an era. A mode on a smaller map sets aside 1 per player in the canal era, none in the rail era. */
-export function cardsRemoved(era: 'canal' | 'rail', players: number, mapRing: 1 | 2 | 3 = 3): number {
-  if (mapRing < 3) return era === 'canal' ? players : 0
+/**
+ * Cards put aside at the start of an era, out of the `cards` in the game. The shorter modes keep just enough
+ * for their rounds.
+ */
+export function cardsRemoved(era: 'canal' | 'rail', players: number, mapRing: MapRing = 3, cards = 0): number {
+  const { rounds } = MODE_RULES[mapRing]
+  if (rounds !== null) return Math.max(0, cards - players * cardsPerPlayer(era, rounds))
   return n(CARDS_REMOVED[era][players as 2 | 3 | 4] ?? 0)
 }
 
@@ -131,7 +136,7 @@ export function faceOf(card: Card | string): string {
 }
 
 /** Every card in a game with this many players, on a map cut to `mapRing` (1 = the core only, 3 = everything). */
-export function buildDeck(map: BrassMap, players: number, mapRing: 1 | 2 | 3 = 3): Card[] {
+export function buildDeck(map: BrassMap, players: number, mapRing: MapRing = 3): Card[] {
   const cards: Card[] = []
   for (const [town, count] of Object.entries(LOCATION_CARDS)) {
     const place = map.places[town]
@@ -142,6 +147,8 @@ export function buildDeck(map: BrassMap, players: number, mapRing: 1 | 2 | 3 = 3
     for (let i = 1; i <= n(count); i++) cards.push({ id: `${face}#${i}`, kind: 'location', town })
   }
   for (const [industry, count] of Object.entries(INDUSTRY_CARDS) as [IndustryId, Maybe<number>][]) {
+    // A card nobody could ever use (no such building slot on a smaller map) stays out.
+    if (mapRing < 3 && !map.towns.some((t) => t.ring <= mapRing && t.slots.some((s) => s.industries.includes(industry)))) continue
     for (let i = 1; i <= n(count); i++) cards.push({ id: `${INDUSTRY_FACES[industry]}#${i}`, kind: 'industry', industry })
   }
   return cards

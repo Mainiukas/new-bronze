@@ -72,7 +72,7 @@ export function VerifyPill({ className = '' }: { className?: string }) {
     <button
       type="button"
       onClick={() => navigate(accountPath('security'))}
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/80 px-2.5 py-1 font-display text-[0.7rem] leading-none font-bold tracking-[0.14em] text-balance text-brass-200 uppercase transition hover:border-ember-400/70 hover:text-parchment-50 ${className}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/80 px-2.5 py-1 text-xs leading-none font-semibold text-balance text-brass-200 transition hover:border-ember-400/70 hover:text-parchment-50 ${className}`}
     >
       <IconLock className="size-3.5 shrink-0" strokeWidth={2.2} />
       {t.verifyEmail.needed}
@@ -85,11 +85,11 @@ export function VerifyNotice() {
   const t = useT()
   const auth = useAuth()
   return (
-    <div className="plate rivets iron mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-6 py-6 text-center">
+    <div className="plate mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-6 py-6 text-center">
       <span className="grid size-12 place-items-center rounded-full border border-brass-300/50 bg-soot-950/70 text-2xl text-brass-300">
         <IconLock />
       </span>
-      <p className="font-display text-lg font-extrabold tracking-[0.12em] text-parchment-50 uppercase">{t.verifyEmail.needed}</p>
+      <p className="font-heading text-lg font-semibold text-parchment-50">{t.verifyEmail.needed}</p>
       <p className="text-sm text-parchment-300">{t.verifyEmail.banner(<strong className="break-all text-parchment-100">{auth.user?.email}</strong>)}</p>
       <ResendButton className="btn btn-primary" />
     </div>

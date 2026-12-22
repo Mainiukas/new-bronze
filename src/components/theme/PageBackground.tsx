@@ -8,6 +8,8 @@ interface PageBackgroundProps {
   focus?: string
   /** 'high' for the page on screen; 'low' when something covers it (the account screens over the lobby). */
   priority?: 'high' | 'low'
+  /** A band across the top of the page instead of the whole screen (the lobby's pages). */
+  band?: boolean
   /** Extra decorative layers over the painting and its overlay (e.g. a lamp glow). */
   children?: ReactNode
 }
@@ -21,14 +23,22 @@ interface PageBackgroundProps {
  * load, the plain ground stays. On the very first page it starts loading once
  * the text is on screen.
  */
-export function PageBackground({ name, focus = BACKGROUND_FOCUS[name], priority = 'high', children }: PageBackgroundProps) {
+export function PageBackground({ name, focus = BACKGROUND_FOCUS[name], priority = 'high', band = false, children }: PageBackgroundProps) {
   const painted = useFirstPaintDone()
   const webp = backgroundSrcSet(name, 'webp')
   const jpg = backgroundSrcSet(name, 'jpg')
   const src = backgroundUrl(name, 1920, 'jpg') ?? backgroundUrl(name, 1280, 'jpg') ?? backgroundUrl(name, 1280, 'webp')
+  const painting = src && painted && <Painting key={name} webp={webp} jpg={jpg} src={src} focus={focus} priority={priority} />
+  if (band)
+    return (
+      <div aria-hidden="true" data-background={name} className="page-bg page-band pointer-events-none -z-10">
+        {painting}
+        <div className="absolute inset-0 bg-linear-to-r from-soot-950/75 via-soot-950/45 to-soot-950/20" />
+      </div>
+    )
   return (
     <div aria-hidden="true" data-background={name} className="page-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-soot-950">
-      {src && painted && <Painting key={name} webp={webp} jpg={jpg} src={src} focus={focus} priority={priority} />}
+      {painting}
       <div className="absolute inset-0" style={{ background: BACKGROUND_OVERLAY[name] }} />
       {children}
     </div>

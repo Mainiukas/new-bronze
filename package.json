@@ -17,6 +17,7 @@
     "build:function": "rolldown supabase/functions/game/index.ts --format esm --platform neutral -o dist-function/game-index.ts"
   },
   "dependencies": {
+    "@fontsource-variable/besley": "^5.3.1",
     "@fontsource/barlow": "^5.3.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",

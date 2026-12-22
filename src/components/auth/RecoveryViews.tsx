@@ -71,7 +71,7 @@ export function ForgotPasswordView({ disabled, onBack }: { disabled: boolean; on
 
   return (
     <form noValidate onSubmit={submit} aria-labelledby="forgot-title">
-      <h2 id="forgot-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <h2 id="forgot-title" className="font-heading text-2xl font-semibold text-parchment-50">
         {f.title}
       </h2>
       <p className="mt-1 mb-5 text-sm text-parchment-300">{f.intro}</p>
@@ -179,7 +179,7 @@ export function ResetPasswordView({ disabled, onBack, onDone }: { disabled: bool
 
   return (
     <div aria-labelledby="reset-title" role="group">
-      <h2 id="reset-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <h2 id="reset-title" className="font-heading text-2xl font-semibold text-parchment-50">
         {rs.title}
       </h2>
       {view === 'checking' || status === 'loading' ? (
@@ -289,7 +289,7 @@ export function CallbackView({
 
   return (
     <div role="group" aria-labelledby="callback-title">
-      <h2 id="callback-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <h2 id="callback-title" className="font-heading text-2xl font-semibold text-parchment-50">
         {error ? cb.failed : cb.signingIn}
       </h2>
       {error ? (

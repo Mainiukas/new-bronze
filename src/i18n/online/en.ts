@@ -27,7 +27,7 @@ const onlineWords = {
   join: { title: 'Join with a code', label: 'Invite code', placeholder: 'ABCDEF', button: 'Join' },
   quick: {
     title: 'Quick play',
-    text: 'We find players near your rating (a public, rated Normal game).',
+    text: 'We find players near your rating for a public, rated game.',
     button: 'Find a game',
     searching: (range: number, seconds: number) => `Looking for players within ±${range} rating… ${seconds}s`,
     cancel: 'Stop looking',
@@ -104,7 +104,7 @@ const onlineWords = {
     tipUnknown: 'No rating yet.',
     howTitle: 'How ratings work',
     how: 'Ratings use Glicko-2, like chess.com, one per map and per number of players: 2-, 3- and 4-player games each have their own rating, and only games between people count. After a rated game every pair of players counts as a head-to-head by finishing place: finishing above someone beats them, the same place is a draw. Normal games count in full, Blitz 70 % and Bullet 40 %. A rating shows “?” while it’s provisional: in your first 10 rated games, or after a long break.',
-    whenRated: 'Rated: public Normal games between people, finished normally or by a forfeit. Unrated: private games (unless the host ticks Rated), games with bots, the tutorial, and games called off in the first round.',
+    whenRated: 'Rated: public games between people, finished normally or by a forfeit. Unrated: private games (unless the host ticks Rated), games with bots, the tutorial, and games called off in the first round.',
     change: (delta: number) => `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`,
   },
   social: {
@@ -186,6 +186,7 @@ const onlineWords = {
     'signed-out': 'Log in again to keep playing.',
     'no-username': 'Choose a username first.',
     'not-set-up': 'Online play isn’t switched on for this site yet.',
+    'mode-unavailable': 'The game server doesn’t have this mode yet. Try Normal.',
     'bots-private': 'Bots can only play in private games.',
     forfeited: 'You forfeited this game.',
     'no-player': 'There’s no player with that name.',

@@ -5,10 +5,10 @@ import type { ReactNode } from 'react'
 /** One part of a tab: a titled iron panel. */
 export function Panel({ title, intro, aside, children, id }: { title: string; intro?: ReactNode; aside?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section aria-labelledby={id} className="plate rivets iron flex flex-col gap-4 p-5 sm:p-6">
+    <section aria-labelledby={id} className="plate flex flex-col gap-4 p-5 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h2 id={id} className="font-display text-xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+          <h2 id={id} className="font-heading text-xl font-semibold text-parchment-50">
             {title}
           </h2>
           {intro && <p className="mt-1 max-w-prose text-sm text-parchment-300">{intro}</p>}
@@ -24,7 +24,7 @@ export function Panel({ title, intro, aside, children, id }: { title: string; in
 export function StatusPill({ on, children }: { on: boolean; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-display text-xs font-bold tracking-[0.14em] whitespace-nowrap uppercase ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
         on ? 'border-verdigris-400/60 bg-verdigris-500/10 text-verdigris-300' : 'border-bronze-500/40 bg-soot-950/60 text-parchment-300'
       }`}
     >
@@ -40,7 +40,7 @@ export function Actions({ children }: { children: ReactNode }) {
 }
 
 export const textareaClass =
-  'w-full rounded-lg border border-bronze-500/35 bg-soot-950/75 px-3.5 py-2.5 text-base text-parchment-50 shadow-[inset_0_1px_3px_rgb(0_0_0/0.6)] outline-none transition-colors hover:border-bronze-400/60 focus:border-ember-400/80'
+  'w-full rounded-lg border border-bronze-500/35 bg-soot-950/75 px-3.5 py-2.5 text-base text-parchment-50 outline-none transition-colors hover:border-bronze-400/60 focus:border-ember-400/80'
 
 export const selectClass =
   'h-12 w-full appearance-none rounded-lg border border-bronze-500/35 bg-soot-950/75 pr-9 pl-3 text-base text-parchment-50 outline-none transition hover:border-bronze-300/60 focus-visible:border-bronze-300/80'

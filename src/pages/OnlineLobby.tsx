@@ -7,11 +7,13 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { IconGlobe, IconLock, IconPlay, IconUsers } from '../components/icons'
+import { IconLock, IconPlay, IconUsers } from '../components/icons'
 import { LockedMapCard, MapCard } from '../components/MapCard'
-import { GAME_MODES } from '../data/gameModes'
+import { GAME_MODES, type GameModeId } from '../data/gameModes'
 import { DEFAULT_MAP_ID, getMap } from '../data/maps'
-import { TIME_CONTROL } from '../rules/config/game'
+import { townsInMode } from '../data/modeFacts'
+import { formatClock } from '../components/brass/clock'
+import { timeControl } from '../rules/config/game'
 import { accountPath, onlineGamePath } from '../data/navigation'
 import { useAccountAccess } from '../hooks/useAccountAccess'
 import { useOpenAuth } from '../hooks/useOpenAuth'
@@ -32,11 +34,10 @@ export function OnlineLobby() {
     <section aria-labelledby="online-title" className="min-w-0 px-4 pt-5 pb-8 sm:px-6 lg:px-8 lg:pt-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
         <header className="flex flex-col gap-2">
-          <h1 id="online-title" className="page-title flex items-center gap-3 text-4xl sm:text-5xl">
-            <IconGlobe aria-hidden="true" className="size-8 text-brass-300 sm:size-9" />
+          <h1 id="online-title" className="page-title text-4xl sm:text-5xl">
             {o.title}
           </h1>
-          <p className="max-w-2xl text-parchment-300">{o.intro}</p>
+          <p className="max-w-2xl text-parchment-100">{o.intro}</p>
         </header>
         {body}
       </div>
@@ -75,7 +76,7 @@ export function OnlineGate({ children }: { children: () => ReactNode }) {
 }
 
 function Notice({ children }: { children: ReactNode }) {
-  return <div className="plate rivets iron flex flex-col items-start gap-3 px-5 py-4 text-parchment-100 sm:flex-row sm:items-center sm:justify-between">{children}</div>
+  return <div className="plate flex flex-col items-start gap-3 px-5 py-4 text-parchment-100 sm:flex-row sm:items-center sm:justify-between">{children}</div>
 }
 
 function OnlineHome() {
@@ -124,8 +125,8 @@ function OnlineHome() {
 
 function Panel({ title, children, id }: { title: string; children: ReactNode; id: string }) {
   return (
-    <section aria-labelledby={id} className="plate iron flex flex-col gap-3 rounded-xl px-4 py-4">
-      <h2 id={id} className="font-display text-lg font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+    <section aria-labelledby={id} className="plate flex flex-col gap-3 rounded-xl px-4 py-4">
+      <h2 id={id} className="font-heading text-lg font-semibold text-parchment-50">
         {title}
       </h2>
       {children}
@@ -134,30 +135,22 @@ function Panel({ title, children, id }: { title: string; children: ReactNode; id
 }
 
 /** Choices shown as a row of pressed buttons (radio buttons underneath). */
-function Segmented<T extends string | number>({ name, value, options, onChange, label }: { name: string; value: T; options: { value: T; label: string; soon?: string }[]; onChange: (v: T) => void; label: string }) {
+function Segmented<T extends string | number>({ name, value, options, onChange, label }: { name: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {
   return (
     <fieldset>
       <legend className="eyebrow mb-1.5">{label}</legend>
       <div className="grid gap-1 rounded-lg border border-bronze-500/25 bg-soot-950/60 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
         {options.map((option) => {
           const checked = option.value === value
-          // An option that isn't open yet: greyed out, with a "Coming soon" tag.
-          const locked = option.soon !== undefined
           return (
             <label
               key={String(option.value)}
-              title={option.soon}
-              className={`flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 font-display text-sm font-bold tracking-[0.08em] uppercase transition has-focus-visible:outline-2 has-focus-visible:outline-ember-400 ${
-                locked
-                  ? 'cursor-not-allowed text-parchment-500'
-                  : checked
-                    ? 'cursor-pointer bg-linear-to-b from-bronze-400/35 to-bronze-600/25 text-parchment-50 shadow-[inset_0_0_0_1px_rgb(240_215_138/0.55)]'
-                    : 'cursor-pointer text-parchment-300 hover:bg-soot-700/60'
+              className={`flex min-h-10 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1 text-sm font-semibold transition has-focus-visible:outline-2 has-focus-visible:outline-ember-400 ${
+                checked ? 'cursor-pointer bg-soot-600 text-parchment-50' : 'cursor-pointer text-parchment-300 hover:bg-soot-700/60'
               }`}
             >
-              <input type="radio" name={name} className="sr-only" checked={checked && !locked} disabled={locked} onChange={() => onChange(option.value)} />
+              <input type="radio" name={name} className="sr-only" checked={checked} onChange={() => onChange(option.value)} />
               {option.label}
-              {locked && <span className="soon-tag !px-1.5 !text-[0.55rem]">{option.soon}</span>}
             </label>
           )
         })}
@@ -166,11 +159,26 @@ function Segmented<T extends string | number>({ name, value, options, onChange, 
   )
 }
 
+/** Normal, Blitz or Bullet, and the clock each player gets. */
+function ModeChoice({ name, value, onChange, players }: { name: string; value: GameModeId; onChange: (mode: GameModeId) => void; players: number }) {
+  const t = useT()
+  const clock = timeControl(value, players)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Segmented name={name} label={t.online.create.mode} value={value} onChange={onChange} options={GAME_MODES.map((mode) => ({ value: mode.id, label: t.modes[mode.id].name }))} />
+      <p className="text-sm text-parchment-300 tabular-nums">
+        {t.setup.towns(townsInMode(value))} · {t.modes.clock(formatClock(clock.baseMs), clock.incrementMs / 1000)}
+      </p>
+    </div>
+  )
+}
+
 function CreateGame() {
   const t = useT()
   const o = t.online
   const navigate = useNavigate()
   const showError = useOnlineErrors()
+  const [mode, setMode] = useState<GameModeId>('normal')
   const [players, setPlayers] = useState(3)
   const [visibility, setVisibility] = useState<'public' | 'private'>('public')
   const [rated, setRated] = useState(false)
@@ -181,7 +189,7 @@ function CreateGame() {
     event.preventDefault()
     setBusy(true)
     try {
-      const view = await gameRequest<GameView>({ op: 'create', players, visibility, rated: visibility === 'private' && rated, allowSpectators: spectators })
+      const view = await gameRequest<GameView>({ op: 'create', mode, players, visibility, rated: visibility === 'private' && rated, allowSpectators: spectators })
       navigate(onlineGamePath(view.id))
     } catch (error) {
       showError(error)
@@ -192,14 +200,8 @@ function CreateGame() {
   return (
     <Panel title={o.create.title} id="create-title">
       <form className="flex flex-col gap-3" onSubmit={create}>
-        <Segmented
-          name="mode"
-          label={o.create.mode}
-          value="normal"
-          onChange={() => {}}
-          options={GAME_MODES.map((mode) => ({ value: mode.id, label: t.modes[mode.id].name, soon: mode.playable ? undefined : t.common.comingSoon }))}
-        />
-        <p className="-mt-1 text-xs text-parchment-400">{t.modes.clock(TIME_CONTROL.normal.baseMs / 60_000, TIME_CONTROL.normal.incrementMs / 1000)} · {o.create.flagged}</p>
+        <ModeChoice name="mode" value={mode} onChange={setMode} players={players} />
+        <p className="-mt-1 text-xs text-parchment-400">{o.create.flagged}</p>
         <div className="flex flex-col gap-1.5">
           <span className="eyebrow">{t.setup.map}</span>
           <div className="grid gap-2">
@@ -270,7 +272,7 @@ function JoinByCode() {
           placeholder={o.join.placeholder}
           autoComplete="off"
           spellCheck={false}
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-bronze-500/35 bg-soot-950/70 px-3 font-display text-lg tracking-[0.3em] text-parchment-50 uppercase outline-none placeholder:text-parchment-500 focus-visible:border-brass-300"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-bronze-500/35 bg-soot-950/70 px-3 font-heading text-lg text-parchment-50 outline-none placeholder:text-parchment-500 focus-visible:border-brass-300"
         />
         <button type="submit" className="btn btn-ghost px-5" disabled={busy || code.length !== 6}>
           {o.join.button}
@@ -284,6 +286,7 @@ function QuickPlay() {
   const o = useT().online
   const navigate = useNavigate()
   const showError = useOnlineErrors()
+  const [mode, setMode] = useState<GameModeId>('normal')
   const [players, setPlayers] = useState(3)
   const [searching, setSearching] = useState<{ range: number; waitedMs: number } | null>(null)
 
@@ -292,7 +295,7 @@ function QuickPlay() {
     let stopped = false
     const timer = window.setTimeout(async () => {
       try {
-        const reply = await gameRequest<QuickPlayReply>({ op: 'quick-play', players })
+        const reply = await gameRequest<QuickPlayReply>({ op: 'quick-play', mode, players })
         if (stopped) return
         if (reply.status === 'matched') navigate(onlineGamePath(reply.gameId))
         else setSearching({ range: reply.range, waitedMs: reply.waitedMs })
@@ -307,7 +310,7 @@ function QuickPlay() {
       stopped = true
       window.clearTimeout(timer)
     }
-  }, [searching, players, navigate, showError])
+  }, [searching, mode, players, navigate, showError])
 
   const start = () => setSearching({ range: 0, waitedMs: 0 })
   const cancel = () => {
@@ -318,6 +321,7 @@ function QuickPlay() {
   return (
     <Panel title={o.quick.title} id="quick-title">
       <p className="text-sm text-parchment-300">{o.quick.text}</p>
+      <ModeChoice name="quick-mode" value={mode} onChange={(m) => !searching && setMode(m)} players={players} />
       <Segmented name="quick-players" label={o.create.players} value={players} onChange={(n) => !searching && setPlayers(n)} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} />
       {searching ? (
         <div className="flex flex-col gap-2">
@@ -366,18 +370,18 @@ function GameList({ kind, games }: { kind: 'open' | 'live' | 'mine'; games: Game
           {games.map((game) => (
             <li key={game.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5">
               <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-x-2 font-display font-bold tracking-[0.04em] text-parchment-50">
+                <p className="flex flex-wrap items-center gap-x-2 font-semibold text-parchment-50">
                   <span className="truncate">{game.players.map((p) => displayName(p.username, o.deletedPlayer)).join(', ')}</span>
-                  <span className={`rounded-full border px-2 py-px text-[0.65rem] tracking-[0.12em] uppercase ${game.rated ? 'border-brass-300/60 text-brass-200' : 'border-parchment-500/40 text-parchment-400'}`}>
+                  <span className={`rounded-full border px-2 py-px text-xs ${game.rated ? 'border-brass-300/60 text-brass-200' : 'border-parchment-500/40 text-parchment-400'}`}>
                     {game.rated ? o.lists.rated : o.lists.unrated}
                   </span>
                 </p>
                 <p className="text-xs text-parchment-400">
-                  {o.lists.players(game.players.length, game.maxPlayers)} · {game.averageRating !== null ? o.lists.average(game.averageRating) : o.lists.noRating}
+                  {t.modes[game.mode].name} · {o.lists.players(game.players.length, game.maxPlayers)} · {game.averageRating !== null ? o.lists.average(game.averageRating) : o.lists.noRating}
                   {game.progress ? ` · ${o.lists.progress(game.progress.era, game.progress.round)}` : ''}
                   {kind === 'mine' ? ` · ${o.lists.status[game.status]}` : ` · ${o.lists.host(game.host)}`}
                   {game.myRatingChange !== null && (
-                    <span className={`ml-1 font-display font-bold ${game.myRatingChange >= 0 ? 'text-verdigris-300' : 'text-rust-300'}`}>{o.rating.change(game.myRatingChange)}</span>
+                    <span className={`ml-1 font-semibold ${game.myRatingChange >= 0 ? 'text-verdigris-300' : 'text-rust-300'}`}>{o.rating.change(game.myRatingChange)}</span>
                   )}
                 </p>
               </div>
@@ -415,9 +419,9 @@ function MyRatingPanel() {
     }
   }, [])
   return (
-    <section aria-labelledby="my-rating-title" className="plate iron flex flex-col gap-2 rounded-xl px-4 py-3" data-testid="my-rating">
+    <section aria-labelledby="my-rating-title" className="plate flex flex-col gap-2 rounded-xl px-4 py-3" data-testid="my-rating">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="my-rating-title" className="font-display text-lg font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="my-rating-title" className="font-heading text-lg font-semibold text-parchment-50">
           {r.your}
         </h2>
         <span className="text-sm text-parchment-400">{r.onMap(getMap(DEFAULT_MAP_ID).name)}</span>
@@ -426,7 +430,7 @@ function MyRatingPanel() {
         <div className="grid grid-cols-3 gap-2">
           {ratings.map((rating) => (
             <div key={rating.players} className="flex min-w-0 flex-col gap-0.5 rounded-lg border border-bronze-500/30 bg-soot-950/50 px-2.5 py-2" data-players={rating.players}>
-              <span className="text-[0.7rem] font-semibold tracking-[0.12em] text-parchment-400 uppercase">{r.players(rating.players)}</span>
+              <span className="text-xs font-semibold text-parchment-400">{r.players(rating.players)}</span>
               <RatingBadge rating={rating.rating} provisional={rating.provisional} rd={rating.rd} games={rating.gamesPlayed} className="text-2xl text-brass-100" />
               <span className="text-xs text-parchment-300">{rating.unplaced ? r.games(0) : `${r.games(rating.gamesPlayed)} · ${r.peak(rating.peakRating)}`}</span>
             </div>

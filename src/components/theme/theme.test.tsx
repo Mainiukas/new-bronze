@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { PATHS } from '../../data/navigation'
 import { BACKGROUND_FOCUS, BACKGROUND_NAMES, BACKGROUND_OVERLAY, backgroundForPage, backgroundSrcSet, backgroundUrl } from './backgrounds'
 import { Logo } from './Logo'
-import { Corners, Divider, LabelledDivider, Seal } from './Ornaments'
+import { Divider, LabelledDivider } from './Ornaments'
 import { PageBackground, Painting } from './PageBackground'
 import html from '../../../index.html?raw'
 import manifestText from '../../../public/manifest.webmanifest?raw'
@@ -67,6 +67,10 @@ describe('painted backgrounds', () => {
     expect(html).not.toContain('<img')
   })
 
+  it('draws only a band across the top on the lobby’s pages', () => {
+    expect(renderToStaticMarkup(<PageBackground name="lobby" band />)).toMatch(/^<div aria-hidden="true" data-background="lobby" class="page-bg page-band pointer-events-none/)
+  })
+
   it('draws the painting as a responsive picture, WebP first, faded in once loaded', () => {
     const html = renderToStaticMarkup(
       <Painting webp="/l-1280.webp 1280w, /l-1920.webp 1920w" jpg="/l-1920.jpg 1920w" src="/l-1920.jpg" focus="60% 55%" priority="high" />,
@@ -88,13 +92,8 @@ describe('logo and ornaments', () => {
     }
   })
 
-  it('keeps the ornaments away from assistive tech and the pointer', () => {
-    const corners = renderToStaticMarkup(<Corners />)
-    expect(corners.match(/<img/g)).toHaveLength(4)
-    expect(corners).toMatch(/^<span aria-hidden="true" class="pointer-events-none absolute inset-0 max-\[359px\]:hidden"/)
-    for (const turn of ['rotate-0', 'rotate-90', 'rotate-180', '-rotate-90']) expect(corners).toContain(turn)
+  it('keeps the ornament away from assistive tech, and says what a labelled rule separates', () => {
     expect(renderToStaticMarkup(<Divider />)).toContain('aria-hidden="true"')
-    expect(renderToStaticMarkup(<Seal>x</Seal>)).toContain('aria-hidden="true"')
     expect(renderToStaticMarkup(<LabelledDivider label="or" />)).toMatch(/role="separator" aria-label="or"/)
   })
 })

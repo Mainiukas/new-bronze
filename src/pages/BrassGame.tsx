@@ -38,14 +38,15 @@ import { BOARD, parseBoardData, slotKey, type BoardData, type BuiltState } from 
 import { getGameMode, isGameModeId } from '../data/gameModes'
 import { AI_DELAY_SCALE, ANIMATION_SCALE, type GameSettings } from '../data/settings'
 import { usePersistentState } from '../hooks/usePersistentState'
+import { useLocalClock } from '../hooks/useLocalClock'
 import { useToast } from '../hooks/useToast'
-import { useT } from '../i18n'
+import { displayName, useT } from '../i18n'
 import { STORAGE_KEYS } from '../lib/storage'
 import { botAction } from '../rules/bots'
 import { LOANS } from '../rules/constants'
 import { RULES } from '../rules/context'
 import { applyAction, currentPlayerId, inPlay, networkOf, planBuild, roundsInEra, saleOptions, type BuildPlan, type NetworkPlan } from '../rules/engine'
-import type { BrassMatch } from '../rules/match'
+import { settleMatch, type BrassMatch } from '../rules/match'
 import {
   buildBlocker,
   buildOptions,
@@ -214,6 +215,7 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
   const [pulse, setPulse] = useState<{ industry: IndustryId; key: number } | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [sheetTab, setSheetTab] = useState<'mat' | 'log'>('mat')
+  const [canalScoringOpen, setCanalScoringOpen] = useState(false)
   const [resultsOpen, setResultsOpen] = useState(state.finished)
   const [unlocked, setUnlocked] = useState<Achievement[]>([])
   const [recent, setRecent] = useState<{ entry: LogEntry; key: number } | null>(null)
@@ -272,6 +274,17 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
   const autoCard = useMemo(() => (myTurn ? discardChoice(state, ctx, me) : null), [myTurn, state, me])
   const actionCard = chosen.length === 1 ? chosen[0] : autoCard
 
+  // Blitz and Bullet on this device: chess clocks. Online ones come from the server.
+  const localClock = useLocalClock(match, !online && settings.showMoveTimer, overlayOpen || needsHandoff || resultsOpen || canalScoringOpen, (flagged, seat) => {
+    setPending(null)
+    setSelected([])
+    setJokerOffer(null)
+    setFlow({ kind: 'idle' })
+    notify(b.outOfTime(displayName(t, state.players[seat].name)))
+    onMatchChange(flagged)
+  })
+  const clocks = online ? online.clocks : localClock.clocks
+
   const flights = useCardFlights(state, ctx, me, ANIMATION_SCALE[settings.animationSpeed])
 
   /**
@@ -305,7 +318,7 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
     if (online) return null
     try {
       const next = applyAction(state, ctx, player, action)
-      const nextMatch = { ...match, state: next }
+      const nextMatch = settleMatch({ ...match, state: next })
       const entry = [...next.log.slice(state.log.length)].reverse().find((e) => ['build', 'network', 'develop', 'sell', 'sell-failed', 'loan', 'pass'].includes(e.kind))
       if (entry) setRecent({ entry, key: next.log.length })
       if (next.log.slice(state.log.length).some((e) => e.kind === 'sell-failed')) setClosedBanner(next.log.length)
@@ -366,7 +379,7 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
       })
       return
     }
-    const nextMatch = { ...match, state: turn.state }
+    const nextMatch = settleMatch({ ...match, state: turn.state, clocks: localClock.charge(turn.player, turnFinished(turn)) })
     if (!turn.base.finished && turn.state.finished) {
       setUnlocked(onMatchFinished(nextMatch))
       setResultsOpen(true)
@@ -389,7 +402,6 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
   // The canal era just ended: its scoring counts up (once; not again after a reload).
   const canalEnd = state.log.findIndex((e) => e.kind === 'era-end' && e.era === 'canal')
   const [seenCanalEnd, setSeenCanalEnd] = useState(canalEnd)
-  const [canalScoringOpen, setCanalScoringOpen] = useState(false)
   if (canalEnd !== seenCanalEnd) {
     setSeenCanalEnd(canalEnd)
     if (canalEnd !== -1 && !state.finished) setCanalScoringOpen(true)
@@ -448,10 +460,10 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
     // Like a person: a longer look at the start of its turn, a shorter one for the second action, now and
     // then a pause (scaled by the mode and the "computer speed" setting).
     const firstOfTurn = state.actionsLeft >= (state.era === 'canal' && state.round === 1 ? 1 : 2)
-    const delay = botThinkTime(firstOfTurn) * ((mode?.aiDelayMs ?? 900) / 900) * AI_DELAY_SCALE[settings.aiSpeed]
+    const delay = botThinkTime(firstOfTurn, Math.random, mode?.id) * AI_DELAY_SCALE[settings.aiSpeed]
     const timer = window.setTimeout(playComputer, delay)
     return () => window.clearTimeout(timer)
-  }, [online, state, current, paused, mode?.aiDelayMs, settings.aiSpeed])
+  }, [online, state, current, paused, mode?.id, settings.aiSpeed])
 
   /* ---- What the board shows ---------------------------------------------------- */
 
@@ -735,8 +747,8 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
           ? [autoCard]
           : []
 
-  // Online: this player's own clock, while it runs (shown beside "Your turn").
-  const myClock = online && !online.spectating && online.clocks?.[online.seat]?.running ? online.clocks[online.seat] : null
+  // This player's own clock, while it runs (shown beside "Your turn").
+  const myClock = !online?.spectating && clocks?.[me]?.running ? clocks[me] : null
   const status: ReactNode = state.finished
     ? b.gameOver
     : turnDone
@@ -746,7 +758,7 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
           ? (
               <>
                 {b.yourTurn(state.actionsLeft)} ·{' '}
-                <span data-testid="turn-clock" data-level={clockLevel(myClock.ms)} className={`tabular-nums ${clockLevel(myClock.ms) === 'critical' ? 'clock-critical text-rust-300' : clockLevel(myClock.ms) === 'low' ? 'text-ember-300' : ''}`}>
+                <span data-testid="turn-clock" data-level={clockLevel(myClock.ms, myClock.total)} className={`tabular-nums ${clockLevel(myClock.ms, myClock.total) === 'critical' ? 'clock-critical text-rust-300' : clockLevel(myClock.ms, myClock.total) === 'low' ? 'text-ember-300' : ''}`}>
                   {formatClock(myClock.ms)}
                 </span>
               </>
@@ -971,7 +983,7 @@ export function BrassGame({ match, onMatchChange, onMatchFinished, onLeave, onRe
             viewing={viewing}
             speed={ANIMATION_SCALE[settings.animationSpeed]}
             onView={(p) => setViewing(p === me || viewing === p ? null : p)}
-            clocks={online?.clocks}
+            clocks={clocks}
           />
         </div>
         <span className="font-display text-sm font-bold tracking-[0.04em] text-parchment-50" aria-live="polite">

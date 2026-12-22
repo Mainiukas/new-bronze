@@ -94,7 +94,7 @@ export function MfaChallenge({ onDone }: { onDone: (state: AuthState) => void })
 
   return (
     <div role="group" aria-labelledby="mfa-title">
-      <h2 id="mfa-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <h2 id="mfa-title" className="font-heading text-2xl font-semibold text-parchment-50">
         {m.title}
       </h2>
       {!factors ? (

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useEffectEvent } from 'react'
 import type { GuestMerge, MatchResult } from '../auth/backend'
 import { EMPTY_STATS, hasProgress, mergeStats, parseStats, recordMatch, type Achievement, type PlayerStats } from '../data/achievements'
+import { claimGuestMatches, keepMatch } from '../data/matchHistory'
 import { summarizeMatch, type BrassMatch } from '../rules/match'
+import { matchRecord } from '../rules/matchRecord'
 import { readStorage, removeStorage, STORAGE_KEYS, writeStorage } from '../lib/storage'
 import { useAuth } from './useAuth'
 import { usePersistentState } from './usePersistentState'
@@ -108,6 +110,7 @@ export function usePlayerStats() {
   // A player signed in: move this device's guest progress in (once), and send anything still waiting.
   const onSignedIn = useEffectEvent(() => {
     if (!profile) return
+    claimGuestMatches(profile.id)
     const guest = parseStats(readStorage(STORAGE_KEYS.stats))
     if (guest && hasProgress(guest)) {
       // Queued (with its id) before the guest copy is cleared, so it's never lost or sent twice.
@@ -137,10 +140,12 @@ export function usePlayerStats() {
     (finished: BrassMatch): Achievement[] => {
       const result = recordMatch(profile ? profile.stats : localStats, summarizeMatch(finished), finished.mapId)
       if (!result.match) return []
+      const id = newResultId()
+      keepMatch(profile?.id ?? null, matchRecord(finished.state, 0, { id, at: Date.now(), online: false, modeId: finished.modeId, place: result.match.placement }))
       if (profile) {
         const { score, won, goodsShipped, placement, links, industries, players, modeId } = result.match
         const matchResult: MatchResult = {
-          id: newResultId(),
+          id,
           score,
           won,
           goodsShipped,

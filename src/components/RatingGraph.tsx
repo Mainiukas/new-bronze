@@ -114,7 +114,7 @@ export function RatingGraph({ points, label }: { points: RatingPoint[]; label: s
           className="pointer-events-none absolute top-1 z-10 rounded-md border border-bronze-400/60 bg-soot-950/[0.97] px-2.5 py-1.5 text-xs whitespace-nowrap text-parchment-100 shadow-xl"
           style={{ left: Math.min(Math.max(x(active) - 70, 0), width - 150) }}
         >
-          <span className="font-display text-sm font-bold tabular-nums">{a.rating}</span>{' '}
+          <span className="text-sm font-semibold tabular-nums">{a.rating}</span>{' '}
           <span className={a.delta >= 0 ? 'text-verdigris-300' : 'text-rust-300'}>{t.online.rating.change(a.delta)}</span>
           <span className="text-parchment-400"> · {date(a.at)}</span>
         </div>

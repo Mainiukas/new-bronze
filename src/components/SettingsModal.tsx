@@ -149,7 +149,7 @@ function SettingsGroup({ title, children }: { title: string; children: ReactNode
       <SectionDivider />
       <h3 className="eyebrow mb-3 flex items-center gap-3">
         {title}
-        <span className="h-px flex-1 bg-linear-to-r from-bronze-500/40 to-transparent" />
+        <span className="h-px flex-1 bg-bronze-400/25" />
       </h3>
       <div className="flex flex-col gap-4">{children}</div>
     </section>
@@ -211,7 +211,7 @@ function VolumeSlider({ id, label, value, disabled = false, onChange }: VolumeSl
         <label htmlFor={id} className="font-medium text-parchment-100">
           {label}
         </label>
-        <output htmlFor={id} className="font-display text-lg font-semibold text-bronze-300 tabular-nums">
+        <output htmlFor={id} className="font-heading text-lg font-semibold text-bronze-300 tabular-nums">
           {value}%
         </output>
       </div>
@@ -258,12 +258,12 @@ function Toggle({ id, label, description, checked, onChange }: ToggleProps) {
         onClick={() => onChange(!checked)}
         className={`relative h-7 w-13 shrink-0 rounded-full border transition-colors duration-200 ${
           checked
-            ? 'border-bronze-300/70 bg-linear-to-r from-bronze-600 to-ember-500 shadow-[0_0_14px_-2px_rgb(255_122_26/0.6)]'
+            ? 'border-bronze-300/70 bg-brass-500'
             : 'border-bronze-500/30 bg-soot-700'
         }`}
       >
         <span
-          className={`absolute top-1/2 left-0.5 size-5.5 -translate-y-1/2 rounded-full bg-radial-[at_35%_30%] from-brass-200 to-bronze-500 shadow-[0_2px_6px_rgb(0_0_0/0.6)] transition-transform duration-200 ease-out ${
+          className={`absolute top-1/2 left-0.5 size-5.5 -translate-y-1/2 rounded-full bg-parchment-100 transition-transform duration-200 ease-out ${
             checked ? 'translate-x-6' : 'translate-x-0'
           }`}
         />

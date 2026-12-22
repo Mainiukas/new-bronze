@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { CrashScreen } from './components/CrashScreen'
-// Self-hosted fonts (Latin subset only), bundled by Vite: no external requests.
+// Self-hosted fonts , bundled by Vite: no external requests.
 import '@fontsource/barlow-condensed/latin-500.css'
 import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
@@ -9,7 +9,15 @@ import '@fontsource/barlow-condensed/latin-800.css'
 import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-600.css'
-// Cinzel: the brass buttons and the board's labels.
+// The accented letters of Lithuanian (fetched only when a page has them).
+import '@fontsource/barlow/latin-ext-400.css'
+import '@fontsource/barlow/latin-ext-500.css'
+import '@fontsource/barlow/latin-ext-600.css'
+import '@fontsource/barlow-condensed/latin-ext-600.css'
+import '@fontsource/barlow-condensed/latin-ext-700.css'
+// Besley: headings.
+import '@fontsource-variable/besley/wght.css'
+// Cinzel: the board's labels.
 import '@fontsource/cinzel/latin-700.css'
 import App from './App.tsx'
 import { normalizeAuthRedirect } from './auth/redirect'

@@ -17,12 +17,14 @@
 import { DEFAULT_MAP_ID } from '../data/maps'
 import { isRatedPlayers, MATCHMAKING, parseRatingKey, PROVISIONAL_GAMES, RATED_PLAYER_COUNTS, ratingKey, START_RATING, START_RD, START_VOLATILITY } from '../rating/config'
 import { rateGame, ratingNow } from '../rating/glicko2'
-import { CONNECTION_LOST_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MIN_PLAYERS, SCORING_PAUSE_MS, TIME_CONTROL } from '../rules/config/game'
+import { CONNECTION_LOST_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MIN_PLAYERS, SCORING_PAUSE_MS, timeControl } from '../rules/config/game'
 import { applyAction, createGame, currentPlayerId, type RulesContext } from '../rules/engine'
 import { RuleError, type Action, type GameState } from '../rules/state'
 import { botAction, timeoutAction } from '../rules/bots'
+import { mapRingFor } from '../rules/match'
+import { matchRecord } from '../rules/matchRecord'
 import { redactState } from './redact'
-import type { ActionRow, BotLevel, FriendsView, FriendStatus, Friendship, GameRecord, GameStore, GameSummary, GameView, Leaderboard, ModeId, MyRating, OnlineProfile, QueueEntry, RatingRow, Request, Seat, SeatView, UserInfo } from './types'
+import type { ActionRow, BotLevel, FriendsView, FriendStatus, Friendship, GameRecord, GameStore, GameSummary, GameView, Leaderboard, ModeId, MyRating, OnlineProfile, QueueEntry, RatingRow, Request, Seat, SeatView, StatisticsReply, UserInfo } from './types'
 
 export class ServerError extends Error {
   readonly status: number
@@ -51,7 +53,7 @@ export interface ServerDeps {
    * of all at once. `firstOfTurn`: the first action of its turn (it looks at the board first). Without
    * it bots move at once (the tests).
    */
-  botThinkMs?: (firstOfTurn: boolean) => number
+  botThinkMs?: (firstOfTurn: boolean, mode: ModeId) => number
 }
 
 export interface Reply {
@@ -63,8 +65,8 @@ export interface Reply {
   lobbyChanged: boolean
 }
 
-/** Only these modes and maps can be played online for now. */
-const PLAYABLE_MODES: readonly ModeId[] = ['normal']
+/** The modes and maps that can be played online. */
+const PLAYABLE_MODES: readonly ModeId[] = ['normal', 'blitz', 'bullet']
 const PLAYABLE_MAPS: readonly string[] = [DEFAULT_MAP_ID]
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 /** Bots and stand-ins move at most this many times in one go (a whole game is far fewer). */
@@ -87,12 +89,12 @@ const botPlays = (s: Seat) => s.bot !== null || s.botPlaying || s.forfeited
 export const connected = (s: Seat, now: number) => s.bot !== null || now - s.lastSeen <= CONNECTION_LOST_MS
 export const graceEndsAt = (s: Seat, now: number) => (isHuman(s) && !s.forfeited && !connected(s, now) ? s.lastSeen + CONNECTION_LOST_MS + DISCONNECT_GRACE_MS : null)
 
-function newSeat(seat: number, caller: Caller, now: number, mode: ModeId): Seat {
-  return { seat, userId: caller.userId, username: caller.username, bot: null, ready: false, lastSeen: now, botPlaying: false, timeouts: 0, clockMs: TIME_CONTROL[mode].baseMs, forfeited: false }
+function newSeat(seat: number, caller: Caller, now: number, mode: ModeId, players: number): Seat {
+  return { seat, userId: caller.userId, username: caller.username, bot: null, ready: false, lastSeen: now, botPlaying: false, timeouts: 0, clockMs: timeControl(mode, players).baseMs, forfeited: false }
 }
 
-function botSeat(seat: number, level: BotLevel, now: number, mode: ModeId): Seat {
-  return { seat, userId: null, username: level === 'easy' ? 'Bot (Easy)' : 'Bot (Normal)', bot: level, ready: true, lastSeen: now, botPlaying: false, timeouts: 0, clockMs: TIME_CONTROL[mode].baseMs, forfeited: false }
+function botSeat(seat: number, level: BotLevel, now: number, mode: ModeId, players: number): Seat {
+  return { seat, userId: null, username: level === 'easy' ? 'Bot (Easy)' : 'Bot (Normal)', bot: level, ready: true, lastSeen: now, botPlaying: false, timeouts: 0, clockMs: timeControl(mode, players).baseMs, forfeited: false }
 }
 
 /* ---- The server ----------------------------------------------------------------- */
@@ -145,7 +147,7 @@ export function createGameServer(deps: ServerDeps) {
       const turn = record.turn
       if (turn && turn.seat === before && !botPlays(prev)) {
         const used = Math.max(0, now - turn.startedAt)
-        prev.clockMs = Math.max(0, prev.clockMs - used) + TIME_CONTROL[record.mode].incrementMs
+        prev.clockMs = Math.max(0, prev.clockMs - used) + timeControl(record.mode, record.seats.length).incrementMs
       }
       const scoring = next.era !== state.era
       record.turn = next.finished ? null : { seat: currentPlayerId(next), startedAt: now + (scoring ? SCORING_PAUSE_MS : 0) }
@@ -181,7 +183,7 @@ export function createGameServer(deps: ServerDeps) {
           if (record.botNextAt == null) {
             const state = record.state
             const firstOfTurn = record.turn?.seat === seatId && state.actionsLeft >= (state.era === 'canal' && state.round === 1 ? 1 : 2)
-            record.botNextAt = Math.max(now, record.turn?.startedAt ?? now) + deps.botThinkMs(firstOfTurn)
+            record.botNextAt = Math.max(now, record.turn?.startedAt ?? now) + deps.botThinkMs(firstOfTurn, record.mode)
             changed = true
           }
           if (now < record.botNextAt) break
@@ -375,10 +377,10 @@ export function createGameServer(deps: ServerDeps) {
     }
   }
 
-  /** Rated: public Normal games of humans only; private ones only if the host asked (and still no bots). */
+  /** Rated: public games of humans only (each mode with its weight, MODE_WEIGHT); private ones only if the host asked (and still no bots). */
   function willBeRated(record: GameRecord) {
     const allHuman = record.seats.every(isHuman)
-    if (!allHuman || record.mode !== 'normal') return false
+    if (!allHuman) return false
     return record.visibility === 'public' || record.ratedRequested
   }
 
@@ -392,12 +394,13 @@ export function createGameServer(deps: ServerDeps) {
       ctx,
       record.seats.map((s) => ({ name: s.username, isAI: s.bot !== null, aiLevel: s.bot ?? 'normal' })),
       seed,
+      { mapRing: mapRingFor(record.mode) },
     )
     record.status = 'playing'
     record.startedAt = now
     record.version += 1
     for (const s of record.seats) {
-      s.clockMs = TIME_CONTROL[record.mode].baseMs
+      s.clockMs = timeControl(record.mode, record.seats.length).baseMs
       s.lastSeen = s.bot ? now : s.lastSeen
     }
     record.turn = { seat: currentPlayerId(record.state), startedAt: now }
@@ -421,7 +424,7 @@ export function createGameServer(deps: ServerDeps) {
       startedAt: null,
       finishedAt: null,
       version: 1,
-      seats: [newSeat(0, caller, now, opts.mode)],
+      seats: [newSeat(0, caller, now, opts.mode, opts.players)],
       state: null,
       seed: null,
       turn: null,
@@ -452,7 +455,7 @@ export function createGameServer(deps: ServerDeps) {
       for (const g of group) taken.add(g.userId)
       const host = { userId: group[0].userId, username: group[0].username }
       const record = blankRecord(host, now, { players: first.players, visibility: 'public', rated: true, allowSpectators: true, mode: first.mode, mapId: first.mapId }, await newCode())
-      record.seats = group.map((g, i) => ({ ...newSeat(i, { userId: g.userId, username: g.username }, now, first.mode), ready: true }))
+      record.seats = group.map((g, i) => ({ ...newSeat(i, { userId: g.userId, username: g.username }, now, first.mode, first.players), ready: true }))
       const log: ActionRow[] = []
       start(record, now, log)
       await store.insertGame(record)
@@ -577,7 +580,7 @@ export function createGameServer(deps: ServerDeps) {
         if (!Number.isInteger(players) || players < MIN_PLAYERS || players > MAX_PLAYERS) fail(400, 'bad-request', 'Games are for 2 to 4 players')
         if (req.visibility !== 'public' && req.visibility !== 'private') fail(400, 'bad-request', 'Public or private?')
         const mode = req.mode ?? 'normal'
-        if (!PLAYABLE_MODES.includes(mode)) fail(400, 'mode-unavailable', 'Only Normal can be played for now')
+        if (!PLAYABLE_MODES.includes(mode)) fail(400, 'mode-unavailable', 'That mode can’t be played online')
         const mapId = req.mapId ?? DEFAULT_MAP_ID
         if (!PLAYABLE_MAPS.includes(mapId)) fail(400, 'map-unavailable', 'Only Wales & the West can be played for now')
         const record = blankRecord(me, now, { players, visibility: req.visibility, rated: !!req.rated, allowSpectators: req.allowSpectators ?? true, mode, mapId }, await newCode())
@@ -598,7 +601,7 @@ export function createGameServer(deps: ServerDeps) {
         if (record.seats.length >= record.maxPlayers) fail(409, 'full', 'That game is full')
         if (record.visibility === 'private' && !req.code && record.hostId !== me.userId) fail(403, 'private', 'That game is private: use its invite link')
         const expected = record.version
-        record.seats.push(newSeat(record.seats.length, me, now, record.mode))
+        record.seats.push(newSeat(record.seats.length, me, now, record.mode, record.maxPlayers))
         record.version += 1
         await save(record, expected)
         // An invite to this game has done its job.
@@ -673,7 +676,7 @@ export function createGameServer(deps: ServerDeps) {
         if (record.seats.length >= record.maxPlayers) fail(409, 'full', 'The game is full')
         if (req.level !== 'easy' && req.level !== 'normal') fail(400, 'bad-request', 'Easy or Normal?')
         const expected = record.version
-        record.seats.push(botSeat(record.seats.length, req.level, now, record.mode))
+        record.seats.push(botSeat(record.seats.length, req.level, now, record.mode, record.maxPlayers))
         record.version += 1
         await save(record, expected)
         return ok(await view(record, me, true), [record.id])
@@ -796,7 +799,7 @@ export function createGameServer(deps: ServerDeps) {
         }
         const record = blankRecord(me, now, { players: old.seats.length, visibility: 'private', rated: old.rated, allowSpectators: old.allowSpectators, mode: old.mode, mapId: old.mapId }, await newCode())
         record.seats[0].ready = true
-        for (const s of old.seats) if (s.bot) record.seats.push(botSeat(record.seats.length, s.bot, now, record.mode))
+        for (const s of old.seats) if (s.bot) record.seats.push(botSeat(record.seats.length, s.bot, now, record.mode, record.maxPlayers))
         await store.insertGame(record)
         const expected = old.version
         old.rematchId = record.id
@@ -825,7 +828,7 @@ export function createGameServer(deps: ServerDeps) {
         const players = Number(req.players)
         if (!Number.isInteger(players) || players < MIN_PLAYERS || players > MAX_PLAYERS) fail(400, 'bad-request', 'Games are for 2 to 4 players')
         const mode = req.mode ?? 'normal'
-        if (!PLAYABLE_MODES.includes(mode)) fail(400, 'mode-unavailable', 'Only Normal can be played for now')
+        if (!PLAYABLE_MODES.includes(mode)) fail(400, 'mode-unavailable', 'That mode can’t be played online')
         const mapId = req.mapId ?? DEFAULT_MAP_ID
         if (!PLAYABLE_MAPS.includes(mapId)) fail(400, 'map-unavailable', 'Only Wales & the West can be played for now')
         const queue = await store.getQueue()
@@ -863,6 +866,18 @@ export function createGameServer(deps: ServerDeps) {
         const user = typeof req.username === 'string' ? await store.findUser(req.username) : null
         if (!user) fail(404, 'no-player', 'No player with that name')
         return ok(await profileOf(user!, me, now))
+      }
+
+      case 'statistics': {
+        const finished = await store.finishedGames(me.userId, 200)
+        const reply: StatisticsReply = {
+          matches: finished.flatMap((g) => {
+            const seat = g.seats.find((s) => s.userId === me.userId)?.seat
+            if (seat === undefined || g.status !== 'finished' || !g.state || !g.result || g.result.aborted) return []
+            return [matchRecord(g.state, seat, { id: g.id, at: g.finishedAt ?? g.createdAt, online: true, modeId: g.mode, place: g.result.places[seat] })]
+          }),
+        }
+        return ok(reply)
       }
 
       case 'leaderboard': {

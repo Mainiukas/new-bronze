@@ -10,7 +10,7 @@ export function LockPill({ label, className = '' }: { label?: string; className?
     <button
       type="button"
       onClick={() => openAuth('login')}
-      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/80 px-2.5 py-1 font-display text-[0.7rem] leading-none font-bold tracking-[0.14em] whitespace-nowrap text-brass-200 uppercase transition hover:border-ember-400/70 hover:text-parchment-50 hover:shadow-[0_0_14px_-4px_rgb(255_157_77/0.7)] ${className}`}
+      className={`inline-flex min-h-7 items-center gap-1.5 rounded-full border border-brass-300/50 bg-soot-950/80 px-2.5 py-1 text-xs leading-none font-semibold whitespace-nowrap text-brass-200 transition hover:border-ember-400/70 hover:text-parchment-50 ${className}`}
     >
       <IconLock className="size-3.5" strokeWidth={2.2} />
       {label ?? t.common.logInToUse}
@@ -23,11 +23,11 @@ export function LockedNotice({ children }: { children: string }) {
   const t = useT()
   const openAuth = useOpenAuth()
   return (
-    <div className="plate rivets iron mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-6 py-6 text-center">
+    <div className="plate mx-auto mt-8 flex max-w-md flex-col items-center gap-3 px-6 py-6 text-center">
       <span className="grid size-12 place-items-center rounded-full border border-brass-300/50 bg-soot-950/70 text-2xl text-brass-300">
         <IconLock />
       </span>
-      <p className="font-display text-lg font-extrabold tracking-[0.12em] text-parchment-50 uppercase">{t.common.logInToUse}</p>
+      <p className="font-heading text-lg font-semibold text-parchment-50">{t.common.logInToUse}</p>
       <p className="text-sm text-parchment-300">{children}</p>
       <div className="mt-1 grid w-full grid-cols-2 gap-2">
         <button type="button" className="btn btn-ghost" onClick={() => openAuth('login')}>

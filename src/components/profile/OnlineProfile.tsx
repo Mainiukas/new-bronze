@@ -16,8 +16,7 @@ import { displayName, gameRequest, onlineAvailable, OnlineError } from '../../on
 import { useOnlineErrors } from '../../online/useOnlineErrors'
 import type { FriendStatus, OnlineProfile as Profile } from '../../server/types'
 import { RatingBadge } from '../RatingBadge'
-import { RatingGraph } from '../RatingGraph'
-import { RATED_PLAYER_COUNTS, type RatedPlayers } from '../../rating/config'
+import { RatingGraphs, type GraphPoints } from '../RatingGraphs'
 
 const mapName = (id: string) => (isMapId(id) ? getMap(id).name : id)
 
@@ -87,7 +86,7 @@ export function OnlineProfile({ username }: { username: string }) {
           <div className={`grid gap-3 ${profile.ratings.length > 1 ? 'sm:grid-cols-2' : ''}`}>
             {profile.ratings.map((r) => (
               <div key={`${r.mapId}@${r.players}`} className="plate flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3" data-players={r.players}>
-                <span className="w-full text-xs font-semibold tracking-[0.14em] text-parchment-400 uppercase">
+                <span className="w-full text-xs font-semibold text-parchment-400">
                   {mapName(r.mapId)}
                   {r.players ? ` · ${o.rating.players(r.players)}` : ''}
                 </span>
@@ -105,7 +104,7 @@ export function OnlineProfile({ username }: { username: string }) {
           ) : (
             <>
               <div className="plate flex flex-col gap-2 px-4 py-3">
-                <h3 className="font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{pr.graphTitle}</h3>
+                <h3 className="text-sm font-semibold text-parchment-200">{pr.graphTitle}</h3>
                 {/* (A server from before the split sends one `graph` instead.) */}
                 <RatingGraphs graphs={profile.graphs ?? {}} legacy={(profile as { graph?: GraphPoints }).graph} />
               </div>
@@ -120,21 +119,21 @@ export function OnlineProfile({ username }: { username: string }) {
                   ] as const
                 ).map(([label, value]) => (
                   <div key={label} className="plate flex flex-col px-3 py-2">
-                    <dt className="text-xs font-semibold tracking-[0.12em] text-parchment-400 uppercase">{label}</dt>
-                    <dd className="font-display text-2xl font-extrabold text-parchment-50 tabular-nums">{value}</dd>
+                    <dt className="text-xs font-semibold text-parchment-400">{label}</dt>
+                    <dd className="font-heading text-2xl font-semibold text-parchment-50 tabular-nums">{value}</dd>
                   </div>
                 ))}
               </dl>
 
               <div className="flex flex-col gap-2">
-                <h3 className="font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{pr.games}</h3>
+                <h3 className="text-sm font-semibold text-parchment-200">{pr.games}</h3>
                 {profile.games.length === 0 ? (
                   <p className="plate px-4 py-3 text-sm text-parchment-300">{pr.noGames}</p>
                 ) : (
                   <ul className="plate flex flex-col divide-y divide-bronze-500/15 px-4" data-testid="profile-games">
                     {profile.games.map((g) => (
                       <li key={g.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5">
-                        <span className="w-16 font-display text-lg font-extrabold text-parchment-50">{g.aborted ? '—' : g.place ? pr.place(g.place) : '—'}</span>
+                        <span className="w-16 font-heading text-lg font-semibold text-parchment-50">{g.aborted ? '—' : g.place ? pr.place(g.place) : '—'}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm text-parchment-100">
                             {[...g.players]
@@ -145,7 +144,7 @@ export function OnlineProfile({ username }: { username: string }) {
                           <span className="block text-xs text-parchment-400">
                             {date(g.finishedAt)} · {t.modes[g.mode].name} · {g.aborted ? pr.aborted : g.rated ? o.lists.rated : o.lists.unrated}
                             {g.ratingChange !== null && (
-                              <span className={`ml-1 font-display font-bold ${g.ratingChange >= 0 ? 'text-verdigris-300' : 'text-rust-300'}`}>{o.rating.change(g.ratingChange)}</span>
+                              <span className={`ml-1 font-semibold ${g.ratingChange >= 0 ? 'text-verdigris-300' : 'text-rust-300'}`}>{o.rating.change(g.ratingChange)}</span>
                             )}
                           </span>
                         </span>
@@ -197,41 +196,5 @@ function FriendButton({ status, onAdd, onRemove, onRespond }: { status: FriendSt
         {s.remove}
       </button>
     </span>
-  )
-}
-
-/** The rating graph, one per player count played (a tab for each when there are several). */
-type GraphPoints = NonNullable<Profile['graphs'][RatedPlayers]>
-
-function RatingGraphs({ graphs, legacy }: { graphs: Profile['graphs']; legacy?: GraphPoints }) {
-  const t = useT()
-  const o = t.online
-  const pr = o.profile
-  const counts = RATED_PLAYER_COUNTS.filter((n) => graphs[n]?.length)
-  const [chosen, setChosen] = useState<RatedPlayers | null>(null)
-  const shown = chosen && counts.includes(chosen) ? chosen : counts[0]
-  if (!shown && legacy?.length) return <RatingGraph points={legacy} label={pr.graphLabel(legacy.length)} />
-  if (!shown) return <p className="text-sm text-parchment-400">{pr.graphEmpty}</p>
-  const points = graphs[shown]!
-  return (
-    <>
-      {counts.length > 1 && (
-        <div role="tablist" aria-label={pr.graphTitle} className="flex gap-1">
-          {counts.map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="tab"
-              aria-selected={n === shown}
-              onClick={() => setChosen(n)}
-              className={`min-h-8 rounded-md border px-2.5 text-xs font-semibold tracking-[0.08em] uppercase ${n === shown ? 'border-brass-300/70 bg-brass-300/15 text-parchment-50' : 'border-bronze-500/30 text-parchment-300 hover:text-parchment-50'}`}
-            >
-              {o.rating.players(n)}
-            </button>
-          ))}
-        </div>
-      )}
-      <RatingGraph points={points} label={`${o.rating.players(shown)}: ${pr.graphLabel(points.length)}`} />
-    </>
   )
 }

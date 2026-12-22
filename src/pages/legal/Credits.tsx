@@ -15,7 +15,6 @@ const fileLink = (href: string, label: string) => (
 function CreditsEnglish() {
   return (
     <LegalPage
-      ornate
       title="Credits"
       intro={
         <p>
@@ -29,6 +28,7 @@ function CreditsEnglish() {
           head={['Font', 'Author', 'Licence']}
           rows={[
             ['Cinzel', 'Copyright 2020 The Cinzel Project Authors (github.com/NDISCOVER/Cinzel)', fileLink('licenses/OFL-cinzel.txt', 'SIL Open Font License 1.1')],
+            ['Besley', 'Copyright 2020 The Besley Project Authors (github.com/indestructible-type)', fileLink('licenses/OFL-besley.txt', 'SIL Open Font License 1.1')],
             ['Barlow', 'Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow)', fileLink('licenses/OFL-barlow.txt', 'SIL Open Font License 1.1')],
             [
               'Barlow Condensed',

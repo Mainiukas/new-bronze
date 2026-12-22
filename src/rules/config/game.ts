@@ -42,8 +42,7 @@ export const MONEY_PER_VP = 10
 
 /*
  * Online play (the game server): the chess clock per player, timeouts and
- * disconnections. Only Normal is playable; Blitz and Bullet are ready for when
- * they are.
+ * disconnections.
  */
 
 /**
@@ -53,12 +52,27 @@ export const MONEY_PER_VP = 10
  */
 export const CLOCK = { clockSeconds: 1200, incrementSeconds: 20 } as const
 
-/** Each player's clock for the whole game, and the time added after each of their turns. */
-export const TIME_CONTROL: Readonly<Record<'normal' | 'blitz' | 'bullet', { readonly baseMs: number; readonly incrementMs: number }>> = {
-  normal: { baseMs: CLOCK.clockSeconds * 1000, incrementMs: CLOCK.incrementSeconds * 1000 },
-  blitz: { baseMs: 10 * 60_000, incrementMs: 15_000 },
-  bullet: { baseMs: 5 * 60_000, incrementMs: 10_000 },
+export interface TimeControl {
+  /** Each player's clock for the whole game… */
+  readonly baseMs: number
+  /** …and the time added after each of their turns. */
+  readonly incrementMs: number
 }
+
+const perPlayer = (seconds: number, increment: number): TimeControl => ({ baseMs: seconds * 1000, incrementMs: increment * 1000 })
+
+/**
+ * The clocks by mode and number of players. In Blitz and Bullet, more players
+ * means less time each, so that everyone using all of theirs still ends the
+ * game on time: Bullet within 10 minutes, Blitz within 30 (modes.test.ts).
+ */
+const TIME_CONTROLS: Readonly<Record<'normal' | 'blitz' | 'bullet', Readonly<Record<2 | 3 | 4, TimeControl>>>> = {
+  normal: { 2: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds), 3: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds), 4: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds) },
+  blitz: { 2: perPlayer(600, 10), 3: perPlayer(420, 10), 4: perPlayer(320, 10) },
+  bullet: { 2: perPlayer(240, 5), 3: perPlayer(150, 5), 4: perPlayer(105, 5) },
+}
+
+export const timeControl = (mode: 'normal' | 'blitz' | 'bullet', players: number): TimeControl => TIME_CONTROLS[mode][Math.max(2, Math.min(4, players)) as 2 | 3 | 4]
 
 /** The clock is frozen this long while the era's scoring is shown. */
 export const SCORING_PAUSE_MS = 10_000
@@ -67,6 +81,9 @@ export const SCORING_PAUSE_MS = 10_000
 export const CLOCK_LOW_MS = 2 * 60_000
 /** …and under this, red (pulsing). */
 export const CLOCK_CRITICAL_MS = 30_000
+/** On the shorter modes' clocks: under these shares of the whole clock, if that's less. */
+export const CLOCK_LOW_SHARE = 0.25
+export const CLOCK_CRITICAL_SHARE = 0.1
 
 /** A player who hasn't been heard from for this long is disconnected… */
 export const CONNECTION_LOST_MS = 30_000
@@ -84,11 +101,13 @@ export const BOT_THINK = {
   /** Sometimes it hesitates: this share of moves gets the extra pause. */
   pauseChance: 0.12,
   pause: [1200, 2800],
+  /** Quicker in the shorter modes. */
+  pace: { normal: 1, blitz: 0.75, bullet: 0.5 },
 } as const
 
-export function botThinkTime(firstOfTurn: boolean, random: () => number = Math.random): number {
+export function botThinkTime(firstOfTurn: boolean, random: () => number = Math.random, mode: 'normal' | 'blitz' | 'bullet' = 'normal'): number {
   const [lo, hi] = firstOfTurn ? BOT_THINK.firstOfTurn : BOT_THINK.later
   let ms = lo + (hi - lo) * random()
   if (random() < BOT_THINK.pauseChance) ms += BOT_THINK.pause[0] + (BOT_THINK.pause[1] - BOT_THINK.pause[0]) * random()
-  return Math.round(ms)
+  return Math.round(ms * BOT_THINK.pace[mode])
 }

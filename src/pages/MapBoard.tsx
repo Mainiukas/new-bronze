@@ -119,7 +119,7 @@ export function MapBoard() {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow">{t.nav.board}</p>
-            <h1 className="metal-text font-display text-4xl font-extrabold tracking-[0.08em] uppercase sm:text-5xl">
+            <h1 className="font-display text-4xl font-extrabold tracking-[0.08em] uppercase sm:text-5xl">
               Wales & the West
             </h1>
           </div>

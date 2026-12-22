@@ -84,7 +84,7 @@ export function Replay({ settings, onOpenRules, onOpenSettings, overlayOpen }: R
   const controls = (
     <div className="pointer-events-none absolute inset-x-0 top-2 z-20 flex justify-center px-3">
       <div role="group" aria-label={r.title} className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl border border-brass-300/50 bg-soot-950/95 px-2 py-1 shadow-xl sm:px-2.5 sm:py-1.5" data-testid="replay-controls">
-        <span className="hidden px-1 font-display text-xs font-bold tracking-[0.12em] text-brass-200 uppercase sm:inline">{r.title}</span>
+        <span className="hidden px-1 text-xs font-semibold text-brass-200 sm:inline">{r.title}</span>
         <button type="button" className={btn} onClick={() => go(0)} disabled={step === 0} aria-label={r.start}>
           ⏮
         </button>

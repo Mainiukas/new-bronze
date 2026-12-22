@@ -96,6 +96,7 @@ const brassWords: BrassWords = {
   undo: 'Annuler',
   confirmTurn: 'Confirmer le tour',
   clockTitle: (time: string): string => `${time} restantes à la pendule`,
+  outOfTime: (name: string): string => `${name} : temps écoulé. Un ordinateur termine la partie et cette place finit dernière.`,
   /** The large card preview: what the card allows. */
   allowsLocation: (town) => `Construire à ${town}`,
   allowsIndustry: (industry) => `Construire : ${industry}, n’importe où dans votre réseau`,

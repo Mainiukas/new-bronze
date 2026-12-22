@@ -59,7 +59,7 @@ export function DataRequest() {
         )}
         <form onSubmit={submit} noValidate className="flex flex-col gap-4">
           <div>
-            <label htmlFor={ids.type} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+            <label htmlFor={ids.type} className="mb-1.5 block text-sm font-semibold text-parchment-200">
               {w.what}
             </label>
             <select id={ids.type} value={type} onChange={(e) => setType(e.target.value as typeof type)} className={field}>
@@ -71,7 +71,7 @@ export function DataRequest() {
             </select>
           </div>
           <div>
-            <label htmlFor={ids.email} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+            <label htmlFor={ids.email} className="mb-1.5 block text-sm font-semibold text-parchment-200">
               {w.email}
             </label>
             <input
@@ -90,13 +90,13 @@ export function DataRequest() {
             </p>
           </div>
           <div>
-            <label htmlFor={ids.username} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+            <label htmlFor={ids.username} className="mb-1.5 block text-sm font-semibold text-parchment-200">
               {w.username}
             </label>
             <input id={ids.username} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} className={field} />
           </div>
           <div>
-            <label htmlFor={ids.details} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+            <label htmlFor={ids.details} className="mb-1.5 block text-sm font-semibold text-parchment-200">
               {w.details}
             </label>
             <textarea id={ids.details} rows={4} value={details} onChange={(e) => setDetails(e.target.value)} className={`${field} h-auto py-3`} />

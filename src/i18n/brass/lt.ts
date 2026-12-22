@@ -101,6 +101,7 @@ const brassWords: BrassWords = {
   undo: 'Atšaukti',
   confirmTurn: 'Patvirtinti ėjimą',
   clockTitle: (time: string): string => `Laikrodyje liko ${time}`,
+  outOfTime: (name: string): string => `${name}: laikas baigėsi. Toliau žaidžia kompiuteris, o ši vieta lieka paskutinė.`,
   /** The large card preview: what the card allows. */
   allowsLocation: (town) => `Statyti mieste ${town}`,
   allowsIndustry: (industry) => `Statyti: ${industry}, bet kur jūsų tinkle`,

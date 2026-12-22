@@ -48,7 +48,7 @@ export function MapPreview({ board, active = false }: MapPreviewProps) {
       {/* Links */}
       <g
         className={`transition-[color,filter] duration-300 ${
-          active ? 'text-brass-300 drop-shadow-[0_0_2px_rgb(255_157_77/0.9)]' : 'text-bronze-400/70'
+          active ? 'text-brass-300' : 'text-bronze-400/70'
         }`}
       >
         {board.links.map((link) => {

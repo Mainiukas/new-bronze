@@ -53,15 +53,15 @@ function blocks(source: string): ReactNode[] {
       const text = inline(heading[2], k())
       out.push(
         level <= 1 ? (
-          <h2 key={k()} className="font-display text-2xl font-bold tracking-[0.06em] text-parchment-50">
+          <h2 key={k()} className="font-heading text-2xl font-semibold text-parchment-50">
             {text}
           </h2>
         ) : level === 2 ? (
-          <h3 key={k()} className="mt-3 font-display text-xl font-bold tracking-[0.06em] text-brass-200">
+          <h3 key={k()} className="mt-3 font-heading text-xl font-semibold text-brass-200">
             {text}
           </h3>
         ) : (
-          <h4 key={k()} className="mt-1 font-display text-base font-bold tracking-[0.06em] text-parchment-100">
+          <h4 key={k()} className="mt-1 text-base font-semibold text-parchment-100">
             {text}
           </h4>
         ),

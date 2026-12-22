@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useT } from '../i18n'
 import { useLogOut } from '../hooks/useLogOut'
 import { useOpenAuth } from '../hooks/useOpenAuth'
-import { IconChevronDown, IconCog, IconLock, IconLogin, IconLogout, IconPlay, IconShield, IconUserPlus, IconUsers, type IconProps } from './icons'
+import { IconChevronDown, IconCog, IconLogin, IconLogout, IconPlay, IconShield, IconUserPlus, IconUsers, type IconProps } from './icons'
 import { ACTION_ITEMS, BOARD_ITEM, CREDITS_ITEM, LEGAL_ITEM, PAGE_ITEMS } from './navItems'
 import { ProfileAvatar, type LobbyProfile } from './ProfileChip'
 import { Logo } from './theme/Logo'
@@ -34,7 +34,6 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
   const openAuth = useOpenAuth()
   const logOut = useLogOut()
   const [tip, setTip] = useState<{ label: string; top: number } | null>(null)
-  const guest = !profile
 
   // Rail tooltips are drawn fixed beside the rail, so the scrolling nav can't clip them.
   const tipFor = (label: string): TipHandlers => {
@@ -48,7 +47,7 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
   return (
     <aside
       aria-label={t.nav.lobby}
-      className="plate iron fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col rounded-none border-y-0 border-l-0 pt-[env(safe-area-inset-top)] md:flex lg:w-60"
+      className="plate fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col rounded-none border-y-0 border-l-0 pt-[env(safe-area-inset-top)] md:flex lg:w-60"
     >
       {/* Logo: the wordmark, or the cog on the icon rail */}
       <div className="flex flex-col items-center px-2 pt-5 pb-4 lg:items-start lg:px-5">
@@ -56,14 +55,14 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
           <Logo variant="icon" className="size-10 lg:hidden" />
           <Logo variant="wordmark" className="w-[190px] max-lg:hidden" />
         </Link>
-        <p className="mt-2 max-w-[190px] font-display text-[0.7rem] leading-snug font-semibold tracking-[0.2em] text-balance text-parchment-300 uppercase max-lg:hidden">
+        <p className="mt-2 max-w-[190px] text-xs leading-snug text-balance text-parchment-300 max-lg:hidden">
           {t.brand.tagline}
         </p>
       </div>
 
       {/* PLAY */}
       <div className="px-2 lg:px-4">
-        <button type="button" onClick={onPlay} className="btn-brass w-full text-xl max-lg:min-h-12 max-lg:px-0 max-lg:[border-image-width:12px]" {...tipFor(t.nav.play)}>
+        <button type="button" onClick={onPlay} className="btn-brass w-full text-xl max-lg:min-h-12 max-lg:px-0" {...tipFor(t.nav.play)}>
           <IconPlay className="size-5 shrink-0" />
           <span className="max-lg:sr-only">{t.nav.play}</span>
         </button>
@@ -72,14 +71,11 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
       {/* Pages, then the map board and dialogs */}
       <nav aria-label={t.nav.main} className="no-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto px-2 pb-3 lg:px-3">
         <ul className="flex flex-col gap-0.5">
-          {PAGE_ITEMS.map((item) => {
-            const locked = guest && item.needsAccount
-            return (
-              <li key={item.path}>
-                <SideLink to={item.path} label={t.nav[item.key]} Icon={item.Icon} locked={locked} tip={tipFor(locked ? `${t.nav[item.key]} ${t.common.logInToUseNote}` : t.nav[item.key])} />
-              </li>
-            )
-          })}
+          {PAGE_ITEMS.map((item) => (
+            <li key={item.path}>
+              <SideLink to={item.path} label={t.nav[item.key]} Icon={item.Icon} tip={tipFor(t.nav[item.key])} />
+            </li>
+          ))}
         </ul>
         <hr className="mx-2 my-3 border-bronze-500/25" />
         <ul className="flex flex-col gap-0.5">
@@ -128,13 +124,13 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
             <button
               type="button"
               onClick={() => openAuth('register')}
-              className="btn-brass w-full text-base max-lg:min-h-12 max-lg:px-0 max-lg:[border-image-width:12px]"
+              className="btn btn-ghost min-h-11 w-full max-lg:px-0"
               {...tipFor(t.common.register)}
             >
               <IconUserPlus className="size-5 shrink-0" />
               <span className="max-lg:sr-only">{t.common.register}</span>
             </button>
-            <button type="button" onClick={() => openAuth('login')} className="btn btn-ghost min-h-11 w-full max-lg:px-0" {...tipFor(t.common.logIn)}>
+            <button type="button" onClick={() => openAuth('login')} className="btn min-h-11 w-full text-parchment-200 hover:text-parchment-50 max-lg:px-0" {...tipFor(t.common.logIn)}>
               <IconLogin className="size-5 shrink-0" />
               <span className="max-lg:sr-only">{t.common.logIn}</span>
             </button>
@@ -145,7 +141,7 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
       {tip && (
         <span
           aria-hidden="true"
-          className="plate pointer-events-none fixed left-[80px] z-50 -translate-y-1/2 rounded-md border-bronze-400/50 bg-soot-900/95 px-2.5 py-1.5 font-display text-sm font-bold tracking-[0.1em] whitespace-nowrap text-parchment-50 uppercase lg:hidden"
+          className="plate pointer-events-none fixed left-[80px] z-50 -translate-y-1/2 rounded-md border-bronze-400/50 bg-soot-900/95 px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap text-parchment-50 lg:hidden"
           style={{ top: tip.top }}
         >
           {tip.label}
@@ -157,40 +153,28 @@ export function Sidebar({ profile, onPlay, onMenuAction }: SidebarProps) {
 
 /** Shared look of a sidebar row; the active one gets a lighter ground and a brass bar on the left edge. */
 function itemClass(active: boolean) {
-  return `group relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-display text-[0.95rem] font-bold tracking-[0.1em] uppercase transition-colors max-lg:justify-center max-lg:px-0 ${
-    active ? 'bg-bronze-400/15 text-parchment-50' : 'text-parchment-300 hover:bg-soot-700/60 hover:text-parchment-50'
+  return `group relative flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.95rem] font-medium transition-colors max-lg:justify-center max-lg:px-0 ${
+    active ? 'bg-soot-700 text-parchment-50' : 'text-parchment-200 hover:bg-soot-800 hover:text-parchment-50'
   }`
 }
 
-function ItemBody({ label, Icon, active = false, locked = false }: { label: string; Icon: ComponentType<IconProps>; active?: boolean; locked?: boolean }) {
-  const t = useT()
+function ItemBody({ label, Icon, active = false }: { label: string; Icon: ComponentType<IconProps>; active?: boolean }) {
   return (
     <>
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1.5 -left-2 w-1 rounded-r-full bg-linear-to-b from-brass-200 to-bronze-500 transition-opacity lg:-left-3 ${
-          active ? 'opacity-100 shadow-[0_0_10px_rgb(240_215_138/0.55)]' : 'opacity-0'
-        }`}
+        className={`absolute inset-y-0 -left-2 w-[3px] bg-brass-400 lg:-left-3 ${active ? '' : 'hidden'}`}
       />
-      <span className="relative">
-        <Icon className={`size-5 shrink-0 transition-colors ${active ? 'text-brass-300' : 'text-bronze-300/80 group-hover:text-ember-300'}`} />
-        {locked && (
-          <IconLock aria-hidden="true" strokeWidth={2.4} className="absolute -right-1.5 -bottom-1 size-3 rounded-sm bg-soot-900 text-brass-300 lg:hidden" />
-        )}
-      </span>
-      <span className="max-lg:sr-only">
-        {label}
-        {locked && <span className="sr-only"> {t.common.logInToUseNote}</span>}
-      </span>
-      {locked && <IconLock aria-hidden="true" className="ml-auto size-3.5 text-brass-300/80 max-lg:hidden" />}
+      <Icon className={`size-5 shrink-0 ${active ? 'text-brass-300' : 'text-parchment-400 group-hover:text-parchment-100'}`} />
+      <span className="max-lg:sr-only">{label}</span>
     </>
   )
 }
 
-function SideLink({ to, label, Icon, locked = false, tip }: { to: string; label: string; Icon: ComponentType<IconProps>; locked?: boolean; tip: TipHandlers }) {
+function SideLink({ to, label, Icon, tip }: { to: string; label: string; Icon: ComponentType<IconProps>; tip: TipHandlers }) {
   return (
     <NavLink to={to} end className={({ isActive }) => itemClass(isActive)} {...tip}>
-      {({ isActive }) => <ItemBody label={label} Icon={Icon} active={isActive} locked={locked} />}
+      {({ isActive }) => <ItemBody label={label} Icon={Icon} active={isActive} />}
     </NavLink>
   )
 }
@@ -286,7 +270,7 @@ function ProfileMenu({ profile, onSettings, onLogOut, tip }: { profile: LobbyPro
   }
 
   const itemRow =
-    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-display text-[0.95rem] font-bold tracking-[0.1em] uppercase transition-colors focus-visible:outline-ember-400'
+    'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.95rem] font-semibold transition-colors focus-visible:outline-ember-400'
 
   return (
     <div ref={rootRef} className="relative">
@@ -303,7 +287,7 @@ function ProfileMenu({ profile, onSettings, onLogOut, tip }: { profile: LobbyPro
       >
         <ProfileAvatar profile={profile} />
         <span className="flex min-w-0 flex-1 flex-col max-lg:hidden">
-          <span className="truncate font-display text-base leading-tight font-bold tracking-[0.06em] text-parchment-50">{profile.name}</span>
+          <span className="truncate text-base leading-tight font-semibold text-parchment-50">{profile.name}</span>
           <span className="truncate text-xs text-parchment-400">{t.record(profile.wins, profile.matches)}</span>
         </span>
         <IconChevronDown className={`size-4 shrink-0 text-parchment-400 transition-transform max-lg:hidden ${open ? '' : 'rotate-180'}`} />
@@ -315,7 +299,7 @@ function ProfileMenu({ profile, onSettings, onLogOut, tip }: { profile: LobbyPro
           role="menu"
           aria-label={t.nav.account}
           onKeyDown={onMenuKeyDown}
-          className="plate rivets absolute bottom-full left-0 z-40 mb-2 w-full min-w-52 bg-soot-900/[0.97] p-2 max-lg:bottom-0 max-lg:left-full max-lg:mb-0 max-lg:ml-3"
+          className="plate absolute bottom-full left-0 z-40 mb-2 w-full min-w-52 bg-soot-900/[0.97] p-2 max-lg:bottom-0 max-lg:left-full max-lg:mb-0 max-lg:ml-3"
         >
           <button type="button" role="menuitem" className={`${itemRow} text-parchment-200 hover:bg-bronze-500/15 hover:text-parchment-50`} onClick={() => choose(() => navigate(PATHS.profile))}>
             <IconUsers className="size-5 text-bronze-300" />
@@ -347,7 +331,7 @@ export function LogOutButton({ onClick, tip, rail = false }: { onClick: () => vo
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left font-display text-[0.95rem] font-bold tracking-[0.1em] text-rust-300 uppercase transition-colors hover:bg-rust-500/15 ${
+      className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[0.95rem] font-semibold text-rust-300 transition-colors hover:bg-rust-500/15 ${
         rail ? 'max-lg:justify-center max-lg:px-0' : ''
       }`}
       {...tip}

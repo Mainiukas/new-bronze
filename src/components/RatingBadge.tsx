@@ -28,7 +28,7 @@ export function RatingBadge({ rating, provisional, rd = null, games = 0, classNa
         tabIndex={tip ? 0 : undefined}
         aria-describedby={tip ? id : undefined}
         data-testid="rating-badge"
-        className="rounded font-display font-bold tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-brass-200"
+        className="rounded font-semibold tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-brass-200"
       >
         {rating === null ? '—' : Math.round(rating)}
         {rating !== null && provisional && <span className="text-brass-300">?</span>}

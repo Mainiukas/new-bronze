@@ -70,7 +70,7 @@ export function ChooseUsername({ onChosen, onDecline }: { onChosen: (profile: Pr
           <img src={auth.user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-12 rounded-full border-2 border-bronze-400/60 object-cover" />
         )}
         <div className="min-w-0">
-          <h2 id="username-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+          <h2 id="username-title" className="font-heading text-2xl font-semibold text-parchment-50">
             {c.title}
           </h2>
           <p className="truncate text-sm text-parchment-300">{c.signedInAs(auth.user?.email ?? auth.user?.displayName ?? c.yourGoogle)}</p>

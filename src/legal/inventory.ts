@@ -136,6 +136,13 @@ export const STORAGE_ITEMS: StorageItem[] = [
     purpose: 'Your record and achievements while you play as a guest (added to your account if you log in).',
     duration: 'Until you clear it or log in',
   },
+  {
+    key: STORAGE_KEYS.history,
+    where: 'Local storage',
+    provider: 'Bronze',
+    purpose: 'The matches finished on this device (place, score, what you built), for the Statistics page.',
+    duration: 'Until you clear it',
+  },
 ]
 
 /* ---- Personal data ---------------------------------------------------------- */

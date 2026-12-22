@@ -69,13 +69,13 @@ function ToastCard({ toast, onDismiss, onGone }: { toast: Toast; onDismiss: (id:
 
   return (
     <div
-      className={`plate rivets pointer-events-auto flex w-full max-w-lg animate-toast-in items-center gap-3 overflow-hidden border-bronze-400/50 py-3 pr-3 pl-4 transition duration-250 ${
+      className={`plate pointer-events-auto flex w-full max-w-lg animate-toast-in items-center gap-3 overflow-hidden border-bronze-400/50 py-3 pr-3 pl-4 transition duration-250 ${
         leaving ? 'translate-y-2 opacity-0' : 'opacity-100'
       }`}
     >
-      <span className="absolute inset-y-0 left-0 w-1 bg-linear-to-b from-ember-400 to-bronze-600" />
+      <span className="absolute inset-y-0 left-0 w-1 bg-brass-400" />
       <Gear teeth={10} holes={0} className="size-7 shrink-0 animate-[spin_3s_linear_infinite] text-bronze-400" />
-      <p className="flex-1 font-display text-lg leading-tight font-semibold tracking-wide text-parchment-50">{toast.message}</p>
+      <p className="flex-1 font-heading text-lg leading-tight font-semibold text-parchment-50">{toast.message}</p>
       <button type="button" onClick={() => onDismiss(id)} className="rounded-full p-1.5 text-parchment-300 hover:text-parchment-50">
         <IconClose className="size-4" />
         <span className="sr-only">{t.common.dismiss}</span>

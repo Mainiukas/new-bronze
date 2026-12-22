@@ -285,7 +285,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-display text-lg font-bold tracking-[0.08em] text-parchment-50 uppercase">{w.recoveryTitle}</h3>
+      <h3 className="font-heading text-lg font-semibold text-parchment-50">{w.recoveryTitle}</h3>
       <p className="max-w-prose text-sm text-parchment-200">{w.recoveryIntro}</p>
       <ol className="grid grid-cols-2 gap-2 rounded-lg border border-brass-400/40 bg-soot-950/80 p-4 font-mono text-base tracking-wider text-parchment-50 select-all sm:grid-cols-5 sm:text-sm">
         {codes.map((recoveryCode) => (

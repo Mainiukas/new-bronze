@@ -8,6 +8,8 @@ import type { GoodsKind, IndustryKind, LogEntry, RouteKind } from '../game/types
 import accountWords from './account/en'
 import brassWords from './brass/en'
 import onlineWords from './online/en'
+import rulesWords from './rules/en'
+import statisticsWords from './statistics/en'
 import tutorialWords from './tutorial/en'
 import welcomeWords from './welcome/en'
 import game, { renderWith } from './game/en'
@@ -71,7 +73,7 @@ const en = {
   },
   brand: {
     home: 'Bronze: main menu',
-    tagline: 'Build · Connect · Industrialize',
+    tagline: 'A board game of canals and railways',
   },
   nav: {
     lobby: 'Lobby',
@@ -84,6 +86,7 @@ const en = {
     achievements: 'Achievements',
     online: 'Play online',
     leaderboard: 'Leaderboard',
+    statistics: 'Statistics',
     board: 'Map board',
     howToPlay: 'How to Play',
     settings: 'Settings',
@@ -149,11 +152,11 @@ const en = {
     pending: 'Pending',
   },
   modes: {
-    normal: { name: 'Normal', description: 'Full map, full rules. The complete industrial saga.' },
-    blitz: { name: 'Blitz', description: 'Smaller map and shorter timers. Every decision counts.' },
-    bullet: { name: 'Bullet', description: 'Smallest map, very short timers. Build on instinct.' },
+    normal: { name: 'Normal', description: 'The whole map and the full rules.' },
+    blitz: { name: 'Blitz', description: 'The outer towns are closed. A game fits in a lunch break.' },
+    bullet: { name: 'Bullet', description: 'Only the towns in the middle, on a short clock. Done in ten minutes.' },
     mapSize: { full: 'Full map', reduced: 'Reduced map', compact: 'Compact map' },
-    clock: (minutes: number, seconds: number) => `${minutes} min + ${seconds} s a turn`,
+    clock: (time: string, seconds: number) => `${time} + ${seconds} s a turn`,
   },
   maps: {
     'wales-and-the-west': {
@@ -182,7 +185,7 @@ const en = {
     seatName: (seat: number) => `Seat ${seat} name`,
     playedBy: (seat: number) => `Seat ${seat} is played by`,
     human: 'Human',
-    ai: 'AI',
+    ai: 'Computer',
     seatColour: (seat: number) => `Seat ${seat} colour`,
     colourSwapLabel: (colour: string, seat: number) => `${colour} (swap with seat ${seat})`,
     colourSwapTitle: (colour: string, seat: number) => `${colour}: taken by seat ${seat}; picking it swaps colours`,
@@ -480,95 +483,8 @@ const en = {
     offset: (x: number, y: number) => `plaque offset ${x}%, ${y}%`,
     startsAt: (price: number) => `starts at £${price}`,
   },
-  rules: {
-    title: 'Rules',
-    goal: {
-      title: 'Goal',
-      body: (r: Rules): ReactNode => (
-        <>
-          Have the highest total when the last round ends: the <strong className="text-brass-300">★ you earned</strong> in play, plus 1★ for every £
-          {r.moneyPerPrestige} you hold, plus {r.hubBonus}★ for every trade hub in your network. A tie goes to the richer player; if they’re level on
-          money too, the victory is shared.
-        </>
-      ),
-    },
-    setup: {
-      title: 'Setup and modes',
-      body: (maxPlayers: number) =>
-        `2–${maxPlayers} players, each human or computer (Easy, Normal or Hard), each with their own colour. Everyone starts with the mode’s money, no coal, no iron and no ★. Round 1 is played in seat order; each round the first seat moves on by one.`,
-      columns: ['Mode', 'Map', 'Rounds', 'Rail era from', 'Money', 'Turn timer'],
-      rings: { full: 'Whole map', reduced: 'Rings 1–2', compact: 'Ring 1 only' },
-      round: (n: number) => `round ${n}`,
-      faded: 'Places outside the mode’s rings, and their links, are drawn faded and aren’t part of the match. The timer can be turned off in Settings.',
-    },
-    turn: {
-      title: (n: number) => `Your turn: ${n} actions`,
-      intro: 'You may end your turn early. If the turn timer runs out, the actions you have left are lost.',
-      build: {
-        name: 'Build an industry',
-        body: (railOnly: string) =>
-          `On a free slot that allows it, in a town in your network. Your very first build of the match can go anywhere. Nothing can be built in ${railOnly} during the canal era. Pay the cost and gain the industry’s ★.`,
-      },
-      link: {
-        name: 'Build a link',
-        body: (canal: string, rail: string, prestige: number) =>
-          `An unbuilt route that exists in the current era and touches your network (anywhere, before your first build). A canal costs ${canal}; a railway ${rail}. +${prestige}★, and the link is yours.`,
-      },
-      ship: {
-        name: 'Ship',
-        intro: 'Pick one of your industries and a market it can reach:',
-        sources: [
-          'a cotton mill sends all its cotton to a hub that buys cotton, or to any port (yours or another player’s);',
-          'a coal mine sends all the coal in your store to a hub that buys coal;',
-          'an iron works sends all the iron in your store to a hub that buys iron.',
-        ],
-        body: (r: Rules) =>
-          `Goods travel over built links of the current era, anyone’s; the industry and the market may be in the same town. The way with the fewest opponent links is used, then the shortest. Each opponent link costs a £${r.toll} toll, paid to its owner. A hub pays its current price for each unit, and the price drops £${r.priceDropPerGoods} with each unit sold (never below £${r.priceFloor}): at £6, three units pay £6 + £5 + £4. A port pays £${r.portPrice} a unit; at another player’s port you pay them £${r.portFee} a unit. You earn +1★ per unit, doubled if the goods used ${r.longHaulLinks} or more links. You can’t ship if your money plus the revenue won’t cover the tolls and fees. Afterwards the mill, or your coal or iron store, is empty.`,
-      },
-      funds: { name: 'Raise funds', body: (n: number) => `Take £${n}.` },
-      end: { name: 'End turn', body: 'Ends your turn now.' },
-    },
-    industries: {
-      title: 'Industries',
-      emptyStore: (total: number) => `(£${total} with an empty store)`,
-      supply: (r: Rules) =>
-        `Coal and iron you don’t have for a cost are bought for you from the general supply: £${r.coalPrice} a coal, £${r.ironPrice} an iron. Prices shown in the game include this. Your store holds up to ${r.storeCap} coal and ${r.storeCap} iron; what your mines and works make beyond that is sold for £${r.coalOverflowValue} a coal and £${r.ironOverflowValue} an iron.`,
-    },
-    network: {
-      title: 'Your network',
-      body: 'Every town where you own an industry, plus both ends of every link you own. Hubs and stops count as towns. You may build anywhere only until your first build. If your network is later wiped out (say your only links were canals and the rail era removed them) you still build next to any town where you own an industry; if you own no industry either, you may build anywhere again, and the log says so.',
-    },
-    roundEnd: {
-      title: 'End of each round',
-      steps: (r: Rules) => [
-        'Industries produce (see above).',
-        `Every player collects £${r.baseIncome}.`,
-        `Every hub’s price recovers £${r.priceRecovery}, up to its starting price.`,
-        'If the rail era begins next round, every canal link comes off the board. Owners keep the ★ they earned, and industries stay.',
-        'After the last round, the match ends and is scored.',
-      ],
-    },
-    eras: {
-      title: 'Eras and the board',
-      body: (railOnly: string) =>
-        `The match starts in the canal era. Only the current era’s network is on the board: canal routes and “both” routes as canals first, then rail routes and “both” routes as railways. ${railOnly} (marked with a locomotive) can only be reached by rail, so they open in the rail era.`,
-      bubbleAlt: 'An empty connection bubble',
-      bubble: 'An empty bubble: a link nobody has built. It glows when you can build it.',
-      hexAlt: 'A link hexagon',
-      hex: (stops: string) => `Two hexagons mark stops (${stops}: routes pass through, no building or trade) and hubs.`,
-      canalAlt: 'A built canal token',
-      canal: 'A built canal, in its owner’s colour.',
-      railAlt: 'A built rail token',
-      rail: 'A built railway, in its owner’s colour.',
-      hubsIntro: 'Trade hubs, and what they buy (the price on the badge is the current one):',
-      hub: (price: number, buys: string, railOnly: boolean) => `starts at £${price}, buys ${buys}${railOnly ? ' (rail era only)' : ''}`,
-    },
-    practice: {
-      title: 'Practice maps',
-      body: (maps: string) =>
-        `${maps} are drawn maps without eras: canals and railways can be built at any time and nothing is removed. Their market towns work like hubs and buy cotton, coal and iron. Everything else is the same.`,
-    },
-  },
+  rules: rulesWords,
+  statistics: statisticsWords,
 
   /* ---- Accounts ---------------------------------------------------------- */
 
@@ -748,8 +664,8 @@ const en = {
     aiSpeed: 'Computer speed',
     aiSpeedHint: 'The pause between a computer player’s actions.',
     speeds: { slow: 'Slow', normal: 'Normal', fast: 'Fast', off: 'Off' },
-    moveTimer: 'Move timer',
-    moveTimerHint: 'Each turn has a time limit; when it runs out, the rest of the turn is lost. Off: play untimed.',
+    moveTimer: 'Clocks',
+    moveTimerHint: 'Blitz and Bullet games on this device run on chess clocks. Off: play them untimed.',
     showLog: 'Show the match log',
     audio: 'Audio',
     sound: 'Sound',

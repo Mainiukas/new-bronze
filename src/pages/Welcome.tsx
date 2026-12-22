@@ -142,7 +142,7 @@ export function Welcome({ mode, startStep = 1, canPickLevel = true, rulesAccepte
 
       <div className="relative flex min-h-0 flex-1 items-stretch justify-center p-4 sm:items-center sm:p-6">
         {/* The card is at most the screen's height: its body scrolls, the buttons stay at the bottom. */}
-        <section className="welcome-card plate rivets iron relative flex max-h-full w-full max-w-[720px] flex-col overflow-hidden" aria-live="polite">
+        <section className="welcome-card plate relative flex max-h-full w-full max-w-[720px] flex-col overflow-hidden" aria-live="polite">
           <div key={step} className={`welcome-slide flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-6 pb-4 sm:px-8 sm:pt-8 ${direction < 0 ? 'welcome-slide--back' : ''}`}>
             {step === 1 && (
               <div className="flex flex-col items-center gap-4 text-center">
@@ -160,7 +160,7 @@ export function Welcome({ mode, startStep = 1, canPickLevel = true, rulesAccepte
                 <Title id={titleId} ref={headingRef}>
                   {w.what.title}
                 </Title>
-                <div className="welcome-banner relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-bronze-400/40 shadow-[0_10px_30px_rgb(0_0_0/0.6)]">
+                <div className="welcome-banner relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-bronze-400/40">
                   <OnboardingPicture name="banner_empire" alt={w.what.art} sizes="(min-width: 768px) 656px, calc(100vw - 2rem)" className="absolute inset-0 size-full object-cover" />
                   <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-soot-950/75 to-transparent" />
                 </div>
@@ -250,7 +250,7 @@ export function Welcome({ mode, startStep = 1, canPickLevel = true, rulesAccepte
                   <li
                     key={i}
                     aria-current={i + 1 === step ? 'step' : undefined}
-                    className={`size-2.5 rounded-full border transition-colors ${i + 1 === step ? 'border-brass-200 bg-brass-300 shadow-[0_0_8px_rgb(242_192_67/0.7)]' : i + 1 < step ? 'border-bronze-300/70 bg-bronze-400/60' : 'border-bronze-400/50 bg-transparent'}`}
+                    className={`size-2.5 rounded-full border transition-colors ${i + 1 === step ? 'border-brass-200 bg-brass-300' : i + 1 < step ? 'border-bronze-300/70 bg-bronze-400/60' : 'border-bronze-400/50 bg-transparent'}`}
                   />
                 ))}
               </ol>
@@ -286,7 +286,7 @@ export function Welcome({ mode, startStep = 1, canPickLevel = true, rulesAccepte
 
 function Title({ id, ref, children }: { id: string; ref: React.Ref<HTMLHeadingElement>; children: ReactNode }) {
   return (
-    <h1 id={id} ref={ref} tabIndex={-1} className="metal-text font-display text-3xl font-extrabold tracking-[0.08em] text-balance outline-none sm:text-4xl">
+    <h1 id={id} ref={ref} tabIndex={-1} className="font-heading text-3xl font-semibold text-balance outline-none sm:text-4xl">
       {children}
     </h1>
   )
@@ -335,7 +335,7 @@ function LevelCard({ id, selected, onSelect }: { id: StartLevel; selected: boole
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`group relative flex flex-col overflow-hidden rounded-xl border-2 bg-soot-950/70 text-left transition ${selected ? 'border-brass-300 shadow-[0_0_0_1px_rgb(242_192_67/0.6),0_0_22px_rgb(242_192_67/0.45)]' : 'border-bronze-500/35 hover:border-bronze-300/70'}`}
+      className={`group relative flex flex-col overflow-hidden rounded-xl border-2 bg-soot-950/70 text-left transition ${selected ? 'border-brass-300' : 'border-bronze-500/35 hover:border-bronze-300/70'}`}
     >
       <span className="relative block aspect-video w-full overflow-hidden">
         <OnboardingPicture
@@ -347,9 +347,9 @@ function LevelCard({ id, selected, onSelect }: { id: StartLevel; selected: boole
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-soot-950 to-transparent" />
       </span>
       <span className="flex flex-col gap-1 px-4 py-3">
-        <span className="font-display text-lg font-bold tracking-[0.06em] text-parchment-50">{level.name}</span>
+        <span className="font-heading text-lg font-semibold text-parchment-50">{level.name}</span>
         <span className="text-sm text-parchment-200">{level.text}</span>
-        <span className="text-xs font-semibold tracking-[0.1em] text-brass-300 uppercase tabular-nums">{t.welcome.level.startsAt(START_RATING[id])}</span>
+        <span className="text-xs font-semibold text-brass-300 tabular-nums">{t.welcome.level.startsAt(START_RATING[id])}</span>
       </span>
       {selected && (
         <span aria-hidden="true" className="absolute top-2 right-2 grid size-8 place-items-center rounded-full border-2 border-soot-950 bg-brass-300 text-lg font-bold text-soot-950 shadow-lg">

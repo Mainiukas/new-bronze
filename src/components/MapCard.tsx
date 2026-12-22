@@ -19,15 +19,15 @@ interface MapCardProps {
  */
 export function MapCard({ map, selected, onSelect }: MapCardProps) {
   const t = useT()
-  const towns = map.style === 'illustrated' ? BOARD.locations.length : map.board.towns.length
+  const towns = map.style === 'illustrated' ? BOARD.locations.filter((l) => l.type === 'city').length : map.board.towns.length
   // The thumbnail is a picture: it loads once the page's text is on screen.
   const painted = useFirstPaintDone()
   return (
     <label
       className={`group relative flex min-h-16 cursor-pointer items-center gap-3 rounded-xl border p-2 pr-3 transition duration-200 ease-out select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ember-400 ${
         selected
-          ? 'border-brass-300/80 bg-bronze-500/15 shadow-[0_0_0_1px_rgb(240_215_138/0.3)]'
-          : 'border-bronze-500/25 bg-soot-950/55 hover:border-ember-400/60 hover:bg-soot-900/80'
+          ? 'border-brass-400 bg-soot-800'
+          : 'border-bronze-500/25 hover:border-bronze-300/60'
       }`}
     >
       <input type="radio" name="map" value={map.id} checked={selected} onChange={onSelect} className="sr-only" />
@@ -49,19 +49,19 @@ export function MapCard({ map, selected, onSelect }: MapCardProps) {
 
       <span className="flex min-w-0 flex-col">
         <span
-          className={`font-display text-base leading-tight font-extrabold tracking-[0.08em] uppercase ${selected ? 'text-parchment-50' : 'text-parchment-200'}`}
+          className={`font-heading text-base leading-tight font-semibold ${selected ? 'text-parchment-50' : 'text-parchment-200'}`}
         >
           {map.name}
         </span>
         <span className="text-xs text-parchment-300">
           {t.setup.playersRange(map.players.min, map.players.max)} · {t.setup.towns(towns)}
         </span>
-        <span className="font-display text-[0.65rem] font-semibold tracking-[0.18em] text-bronze-200/80 uppercase">{t.maps[map.id].terrain}</span>
+        <span className="text-xs font-semibold text-bronze-200/80">{t.maps[map.id].terrain}</span>
       </span>
 
       <span
         aria-hidden="true"
-        className={`absolute -top-2 -right-2 grid size-6 place-items-center rounded-full border-2 border-soot-950 bg-linear-to-b from-brass-200 to-bronze-500 text-soot-950 shadow-[0_0_10px_rgb(240_215_138/0.6)] transition duration-200 ${
+        className={`absolute -top-2 -right-2 grid size-6 place-items-center rounded-full border-2 border-soot-900 bg-brass-400 text-soot-950 transition duration-200 ${
           selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
         }`}
       >
@@ -83,9 +83,8 @@ export function LockedMapCard() {
         <IconLock className="size-6 text-bronze-300/70" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="font-display text-base leading-tight font-extrabold tracking-[0.08em] text-parchment-300 uppercase">{t.setup.moreMaps}</span>
+        <span className="font-heading text-base leading-tight font-semibold text-parchment-300">{t.setup.moreMaps}</span>
         <span className="text-xs leading-snug">{t.setup.moreMapsText}</span>
-        <span className="soon-tag mt-0.5 self-start">{t.common.comingSoon}</span>
       </span>
     </div>
   )

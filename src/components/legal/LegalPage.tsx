@@ -3,39 +3,34 @@ import { Link } from 'react-router'
 import { PATHS } from '../../data/navigation'
 import { useI18n } from '../../i18n'
 import { formatLegalDate, isPlaceholder, LEGAL_LAST_UPDATED, unfilledPlaceholders } from '../../legal/operator'
-import { Corners } from '../theme/Ornaments'
 
 /**
  * The frame of every legal page: title, "Last updated", a notice while
- * operator details are still placeholders, and the text. `ornate`: brass
- * corners on the panel (Credits, which used to be a dialog).
+ * operator details are still placeholders, and the text.
  */
 export function LegalPage({
   title,
   intro,
   children,
   updated = LEGAL_LAST_UPDATED,
-  ornate = false,
 }: {
   title: string
   intro?: ReactNode
   children: ReactNode
   updated?: string
-  ornate?: boolean
 }) {
   const { t, lang, locale } = useI18n()
   const l = t.legal
   const missing = unfilledPlaceholders()
   return (
     <article className="mx-auto max-w-3xl animate-fade-up px-4 py-8 sm:px-6 sm:py-12" aria-labelledby="legal-title">
-      <div className="plate rivets iron p-5 sm:p-8">
-        {ornate && <Corners />}
+      <div className="plate p-5 sm:p-8">
         <p className="eyebrow">
           <Link to={PATHS.legal} className="rounded underline-offset-4 hover:underline">
             {t.nav.legal}
           </Link>
         </p>
-        <h1 id="legal-title" className="page-title text-4xl tracking-[0.08em] break-words hyphens-auto sm:text-5xl">
+        <h1 id="legal-title" className="page-title text-4xl break-words hyphens-auto sm:text-5xl">
           {title}
         </h1>
         <p className="mt-2 text-sm text-parchment-300">
@@ -62,7 +57,7 @@ export function LegalPage({
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id ? `${id}-title` : undefined} className="flex flex-col gap-3">
-      <h2 id={id ? `${id}-title` : undefined} className="font-display text-2xl font-bold tracking-[0.06em] text-parchment-50 uppercase">
+      <h2 id={id ? `${id}-title` : undefined} className="font-heading text-2xl font-semibold text-parchment-50">
         {title}
       </h2>
       {children}
@@ -73,7 +68,7 @@ export function Section({ id, title, children }: { id?: string; title: string; c
 export function Sub({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="font-display text-lg font-bold tracking-[0.06em] text-parchment-100 uppercase">{title}</h3>
+      <h3 className="font-heading text-lg font-semibold text-parchment-100">{title}</h3>
       {children}
     </div>
   )
@@ -109,7 +104,7 @@ export function DataTable({ caption, head, rows }: { caption: string; head: stri
         <thead className="bg-soot-950/70">
           <tr>
             {head.map((h) => (
-              <th key={h} scope="col" className="border-b border-bronze-500/30 px-3 py-2 font-display font-bold tracking-[0.08em] text-parchment-100 uppercase">
+              <th key={h} scope="col" className="border-b border-bronze-500/30 px-3 py-2 font-semibold text-parchment-100">
                 {h}
               </th>
             ))}

@@ -12,7 +12,6 @@ import { RegisterForm } from '../components/auth/RegisterForm'
 import { Dialog } from '../components/Dialog'
 import { IconClose } from '../components/icons'
 import { AuthLogo } from '../components/theme/Logo'
-import { Corners } from '../components/theme/Ornaments'
 import { PageBackground } from '../components/theme/PageBackground'
 import { AUTH_PATHS, isAuthPath, PATHS } from '../data/navigation'
 import { useAuth } from '../hooks/useAuth'
@@ -218,7 +217,7 @@ export function AuthScreen() {
       </>
     ) : (
       <>
-        <h2 id="auth-title" className="mb-1 font-display text-3xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="auth-title" className="mb-1 font-heading text-3xl font-semibold text-parchment-50">
           {mode === 'register' ? a.register.create : t.common.logIn}
         </h2>
         <p className="mb-5 text-sm text-parchment-300">
@@ -239,7 +238,6 @@ export function AuthScreen() {
       <div ref={scrollRef} className="relative h-full overflow-y-auto overscroll-contain">
         <PageBackground name={painting}>
           {/* A warm lamp glow behind the panel */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_48%_at_50%_50%,var(--color-ember-400),transparent_75%)] opacity-20" />
         </PageBackground>
 
         <div className="relative flex min-h-full justify-center md:items-center md:px-6 md:py-10">
@@ -247,11 +245,10 @@ export function AuthScreen() {
           <section
             className={
               desktop
-                ? 'iron-framed relative w-full max-w-[29rem] animate-fade-up px-9 pt-8 pb-9'
+                ? 'plate relative w-full max-w-[29rem] animate-fade-up px-9 pt-8 pb-9'
                 : 'relative w-full px-3 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'
             }
           >
-            {desktop && <Corners />}
             <header className="relative mb-5 flex items-center justify-center px-12">
               <AuthLogo />
               <button type="button" onClick={onClose} className="icon-btn absolute -top-1 right-0 size-11 text-base md:-top-2 md:-right-2" aria-label={closeLabel}>
@@ -261,8 +258,7 @@ export function AuthScreen() {
             {desktop ? (
               body
             ) : (
-              <div className="plate iron relative animate-fade-up rounded-xl px-4 pt-5 pb-6">
-                <Corners />
+              <div className="plate relative animate-fade-up rounded-xl px-4 pt-5 pb-6">
                 {body}
               </div>
             )}
@@ -288,10 +284,10 @@ function ModePill({ mode, onChange }: { mode: AuthMode; onChange: (mode: AuthMod
     document.getElementById(`auth-tab-${next}`)?.focus()
   }
   return (
-    <div role="tablist" aria-label={t.auth.registerOrLogIn} onKeyDown={onKeyDown} className="relative grid grid-cols-2 rounded-full border border-bronze-500/40 bg-soot-950/80 p-1 shadow-[inset_0_2px_6px_rgb(0_0_0/0.7)]">
+    <div role="tablist" aria-label={t.auth.registerOrLogIn} onKeyDown={onKeyDown} className="relative grid grid-cols-2 rounded-full border border-bronze-500/40 bg-soot-950/80 p-1">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border border-brass-200/60 bg-linear-to-b from-brass-200 via-brass-400 to-bronze-500 shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_2px_8px_-2px_rgb(255_157_77/0.6)] transition-transform duration-200 ease-out motion-reduce:transition-none ${
+        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full border border-brass-200/60 bg-brass-400 transition-transform duration-200 ease-out motion-reduce:transition-none ${
           mode === 'login' ? 'translate-x-full' : 'translate-x-0'
         }`}
       />
@@ -307,7 +303,7 @@ function ModePill({ mode, onChange }: { mode: AuthMode; onChange: (mode: AuthMod
             aria-controls="auth-tabpanel"
             tabIndex={active ? 0 : -1}
             onClick={() => !active && onChange(value)}
-            className={`relative h-11 rounded-full font-display text-base font-extrabold tracking-[0.14em] uppercase transition-colors duration-200 motion-reduce:transition-none ${
+            className={`relative h-11 rounded-full font-heading text-base font-semibold transition-colors duration-200 motion-reduce:transition-none ${
               active ? 'text-[#34200a] [text-shadow:0_1px_0_rgb(255_244_214/0.6)]' : 'text-parchment-200 hover:text-parchment-50'
             }`}
           >
@@ -323,7 +319,7 @@ function SwitchLink({ prompt, action, onClick }: { prompt: string; action: strin
   return (
     <p className="mt-6 border-t border-bronze-500/25 pt-5 text-center text-sm text-parchment-300">
       {prompt}{' '}
-      <button type="button" onClick={onClick} className="min-h-11 px-1 font-display text-base font-bold tracking-[0.08em] text-brass-300 uppercase underline-offset-4 hover:text-brass-200 hover:underline">
+      <button type="button" onClick={onClick} className="min-h-11 px-1 text-base font-semibold text-brass-300 underline-offset-4 hover:text-brass-200 hover:underline">
         {action}
       </button>
     </p>
@@ -335,7 +331,7 @@ function CheckEmail({ email, onDone, onRestart }: { email: string; onDone: () =>
   const c = useT().auth.checkEmail
   return (
     <div role="status" aria-labelledby="auth-title">
-      <h2 id="auth-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <h2 id="auth-title" className="font-heading text-2xl font-semibold text-parchment-50">
         {c.title}
       </h2>
       <p className="mt-3 text-parchment-200">{c.body(<strong className="text-parchment-50">{email}</strong>)}</p>

@@ -29,7 +29,7 @@ const onlineWords: OnlineWords = {
   join: { title: 'Mit Code beitreten', label: 'Einladungscode', placeholder: 'ABCDEF', button: 'Beitreten' },
   quick: {
     title: 'Schnelles Spiel',
-    text: 'Wir finden Spieler mit ähnlicher Wertung (ein öffentliches, gewertetes Normal-Spiel).',
+    text: 'Wir finden Spieler mit ähnlicher Wertung für ein öffentliches, gewertetes Spiel.',
     button: 'Spiel suchen',
     searching: (range, seconds) => `Suche Spieler innerhalb ±${range} Wertung… ${seconds} s`,
     cancel: 'Suche beenden',
@@ -105,7 +105,7 @@ const onlineWords: OnlineWords = {
     tipUnknown: 'Noch keine Wertung.',
     howTitle: 'So funktionieren Wertungen',
     how: 'Wertungen nutzen Glicko-2 wie chess.com, eine pro Karte und Spielerzahl: 2-, 3- und 4-Spieler-Partien haben je eine eigene Wertung, und nur Partien zwischen Menschen zählen. Nach einer gewerteten Partie zählt jedes Spielerpaar als Duell nach Platzierung: Wer weiter vorne landet, gewinnt; gleicher Platz ist ein Remis. Normal zählt voll, Blitz 70 % und Bullet 40 %. Eine Wertung zeigt „?“, solange sie vorläufig ist: in deinen ersten 10 gewerteten Partien oder nach einer langen Pause.',
-    whenRated: 'Gewertet: öffentliche Normal-Partien zwischen Menschen, normal beendet oder durch Aufgabe. Ungewertet: private Partien (außer der Gastgeber hakt „Gewertet“ an), Partien mit Bots, das Tutorial und in der ersten Runde abgebrochene Partien.',
+    whenRated: 'Gewertet: öffentliche Partien zwischen Menschen, normal beendet oder durch Aufgabe. Ungewertet: private Partien (außer der Gastgeber hakt „Gewertet“ an), Partien mit Bots, das Tutorial und in der ersten Runde abgebrochene Partien.',
     change: (delta) => `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`,
   },
   social: {
@@ -187,6 +187,7 @@ const onlineWords: OnlineWords = {
     'signed-out': 'Melde dich erneut an, um weiterzuspielen.',
     'no-username': 'Wähle zuerst einen Benutzernamen.',
     'not-set-up': 'Online spielen ist auf dieser Seite noch nicht eingeschaltet.',
+    'mode-unavailable': 'Der Spielserver kennt diesen Modus noch nicht. Versuch es mit Normal.',
     'bots-private': 'Bots spielen nur in privaten Spielen.',
     forfeited: 'Du hast dieses Spiel aufgegeben.',
     'no-player': 'Es gibt keinen Spieler mit diesem Namen.',

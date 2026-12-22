@@ -18,7 +18,7 @@ import { hideSplash } from './components/theme/splash'
 import { ToastProvider } from './components/ToastProvider'
 import { DEFAULT_GAME_MODE_ID, isPlayableModeId } from './data/gameModes'
 import { DEFAULT_MAP_ID, getMap, isPlayableMapId } from './data/maps'
-import { DEFAULT_SETUP, parseSavedSetup } from './data/matchSetup'
+import { DEFAULT_SETUP, parseSavedSetup, seatCount } from './data/matchSetup'
 import { isAuthPath, PATHS, type MenuAction } from './data/navigation'
 import { ANIMATION_SCALE, defaultSettings, parseSettings } from './data/settings'
 import { RULES } from './rules/context'
@@ -63,6 +63,7 @@ const PublicProfile = lazy(() => import('./pages/PublicProfile').then((module) =
 const Tutorial = lazy(() => import('./pages/Tutorial').then((module) => ({ default: module.Tutorial })))
 const OnlineLobby = lazy(() => import('./pages/OnlineLobby').then((module) => ({ default: module.OnlineLobby })))
 const Replay = lazy(() => import('./pages/Replay').then((module) => ({ default: module.Replay })))
+const Statistics = lazy(() => import('./pages/Statistics').then((module) => ({ default: module.Statistics })))
 const Leaderboard = lazy(() => import('./pages/Leaderboard').then((module) => ({ default: module.Leaderboard })))
 const OnlineGame = lazy(() => import('./pages/OnlineGame').then((module) => ({ default: module.OnlineGame })))
 const JoinInvite = lazy(() => import('./pages/OnlineGame').then((module) => ({ default: module.JoinInvite })))
@@ -173,7 +174,7 @@ function AppShell() {
   /** The same seats (names, colours, AI levels) on the same mode and map, with a new seed. */
   const rematch = () => {
     if (!game) return
-    const seats = game.state.players.map((p) => ({ name: p.name, isAI: p.isAI, color: p.color, aiLevel: p.aiLevel }))
+    const seats = game.state.players.map((p, i) => ({ name: p.name, isAI: p.isAI && !game.flagged?.includes(i), color: p.color, aiLevel: p.aiLevel }))
     startMatch({ modeId: game.modeId as MatchSetup['modeId'], mapId: game.mapId as MatchSetup['mapId'], seats, seed: randomSeed() })
   }
 
@@ -294,6 +295,7 @@ function AppShell() {
           />
           <Route path={PATHS.online} element={<OnlineLobby />} />
           <Route path={PATHS.leaderboard} element={<Leaderboard />} />
+          <Route path={PATHS.statistics} element={<Statistics stats={stats} />} />
           <Route path={PATHS.locker} element={<Locker />} />
           <Route path={PATHS.shop} element={<Shop />} />
           <Route path={PATHS.achievements} element={<Achievements stats={stats} />} />
@@ -358,7 +360,7 @@ function AppShell() {
       )}
       {opened.includes('how-to-play') && (
         <Suspense fallback={null}>
-          <HowToPlayModal open={overlay === 'how-to-play'} onClose={closeOverlay} />
+          <HowToPlayModal open={overlay === 'how-to-play'} onClose={closeOverlay} players={seatCount(setup, mapId)} />
         </Suspense>
       )}
     </div>
@@ -389,8 +391,8 @@ function LobbyLayout({ profile, onMenuAction, covered }: { profile: LobbyProfile
 
   return (
     <>
-      {/* The map board keeps its plain ground. */}
-      {background && <PageBackground name={background} priority={covered ? 'low' : 'high'} />}
+      {/* A painted band across the top (the map board keeps its plain ground). */}
+      {background && <PageBackground band name={background} priority={covered ? 'low' : 'high'} />}
       <Sidebar profile={profile} onPlay={openPlay} onMenuAction={onMenuAction} />
       <MobileTopBar profile={profile} />
       <main

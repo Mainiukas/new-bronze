@@ -6,14 +6,12 @@ import { useOpenAuth, type AuthMode } from '../hooks/useOpenAuth'
 import { useT, type Messages } from '../i18n'
 import { Dialog } from './Dialog'
 import {
-  IconBracket,
+  IconChart,
   IconClose,
-  IconCrate,
   IconGlobe,
   IconLogin,
   IconMore,
   IconPlay,
-  IconTopHat,
   IconTrophy,
   IconUserPlus,
   IconShield,
@@ -33,7 +31,7 @@ export function MobileTopBar({ profile }: { profile: LobbyProfile | null }) {
   const t = useT()
   const openAuth = useOpenAuth()
   return (
-    <header className="sticky top-0 z-30 border-b border-bronze-500/25 bg-soot-950/85 pt-[env(safe-area-inset-top)] shadow-[0_10px_30px_-14px_rgb(0_0_0/0.9)] backdrop-blur-md md:hidden">
+    <header className="sticky top-0 z-30 border-b border-bronze-500/25 bg-soot-950 pt-[env(safe-area-inset-top)] md:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link to={PATHS.mainMenu} className="block rounded" aria-label={t.brand.home}>
           <Logo variant="wordmark" className="w-[120px]" />
@@ -46,7 +44,7 @@ export function MobileTopBar({ profile }: { profile: LobbyProfile | null }) {
           <button
             type="button"
             onClick={() => openAuth('login')}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brass-300/60 bg-linear-to-b from-soot-700 to-soot-850 px-4 font-display text-sm font-bold tracking-[0.14em] text-brass-200 uppercase shadow-[inset_0_1px_0_rgb(243_210_168/0.15)] hover:border-ember-400/70 hover:text-parchment-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-parchment-300/35 px-4 text-sm font-semibold text-parchment-100 hover:border-parchment-200/70"
           >
             <IconLogin className="size-4" />
             {t.common.logIn}
@@ -60,12 +58,12 @@ export function MobileTopBar({ profile }: { profile: LobbyProfile | null }) {
 const TABS: { path: string; key: keyof Messages['nav']; Icon: ComponentType<IconProps> }[] = [
   { path: PATHS.mainMenu, key: 'play', Icon: IconPlay },
   { path: PATHS.online, key: 'online', Icon: IconGlobe },
-  { path: PATHS.tournaments, key: 'tournaments', Icon: IconBracket },
-  { path: PATHS.shop, key: 'shop', Icon: IconCrate },
+  { path: PATHS.statistics, key: 'statistics', Icon: IconChart },
+  { path: PATHS.leaderboard, key: 'leaderboard', Icon: IconPodium },
 ]
 
 const tabClass = (active: boolean) =>
-  `relative flex min-h-14 w-full flex-col items-center justify-center gap-0.5 font-display text-[0.7rem] font-bold tracking-[0.08em] uppercase transition-colors ${
+  `relative flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
     active ? 'text-parchment-50' : 'text-parchment-300 hover:text-parchment-100'
   }`
 
@@ -73,20 +71,18 @@ function ActiveBar({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-linear-to-r from-bronze-500 via-brass-300 to-bronze-500 transition-opacity ${
-        active ? 'opacity-100 shadow-[0_0_10px_rgb(240_215_138/0.6)]' : 'opacity-0'
-      }`}
+      className={`absolute inset-x-3 top-0 h-[3px] bg-brass-400 ${active ? '' : 'hidden'}`}
     />
   )
 }
 
-/** Bottom tab bar: Play, Tournaments, Locker, Shop, and More (the rest, in a sheet). */
+/** Bottom tab bar: Play, Play online, Statistics, Leaderboard, and More (the rest, in a sheet). */
 export function MobileTabBar({ moreOpen, onMore }: { moreOpen: boolean; onMore: () => void }) {
   const t = useT()
   return (
     <nav
       aria-label={t.nav.main}
-      className="plate iron fixed inset-x-0 bottom-0 z-30 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="plate fixed inset-x-0 bottom-0 z-30 rounded-none border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid grid-cols-5">
         {TABS.map(({ path, key, Icon }) => (
@@ -123,7 +119,7 @@ interface MoreSheetProps {
 }
 
 const rowClass =
-  'group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left font-display text-base font-bold tracking-[0.1em] text-parchment-200 uppercase transition-colors hover:bg-soot-700/60 hover:text-parchment-50'
+  'group flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-semibold text-parchment-200 transition-colors hover:bg-soot-700/60 hover:text-parchment-50'
 
 /**
  * The phone's More sheet: Achievements, Map board, the dialogs, and the
@@ -148,8 +144,6 @@ export function MoreSheet({ open, onClose, onMenuAction, profile }: MoreSheetPro
   }
 
   const links: { path: string; label: string; Icon: ComponentType<IconProps> }[] = [
-    { path: PATHS.leaderboard, label: t.nav.leaderboard, Icon: IconPodium },
-    { path: PATHS.locker, label: t.nav.locker, Icon: IconTopHat },
     { path: PATHS.achievements, label: t.nav.achievements, Icon: IconTrophy },
     { path: BOARD_ITEM.path, label: t.nav.board, Icon: BOARD_ITEM.Icon },
     ...(profile
@@ -168,10 +162,10 @@ export function MoreSheet({ open, onClose, onMenuAction, profile }: MoreSheetPro
 
   return (
     <Dialog open={open} onClose={onClose} labelledBy="more-title" variant="sheet-bottom">
-      <div className="plate iron rounded-b-none border-x-0 border-b-0 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="plate rounded-b-none border-x-0 border-b-0 px-3 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <span aria-hidden="true" className="mx-auto mb-1 block h-1 w-10 rounded-full bg-bronze-500/40" />
         <header className="flex items-center gap-3 px-2 pb-2">
-          <h2 id="more-title" className="flex-1 font-display text-xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+          <h2 id="more-title" className="flex-1 font-heading text-xl font-semibold text-parchment-50">
             {t.nav.more}
           </h2>
           <button type="button" onClick={onClose} className="icon-btn size-11 text-base" aria-label={t.nav.closeMore}>

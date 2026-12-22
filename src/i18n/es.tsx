@@ -9,6 +9,8 @@ import { pluralizer } from './languages'
 import accountWords from './account/es'
 import brassWords from './brass/es'
 import onlineWords from './online/es'
+import rulesWords from './rules/es'
+import statisticsWords from './statistics/es'
 import tutorialWords from './tutorial/es'
 import welcomeWords from './welcome/es'
 import type { Messages } from './messages'
@@ -59,7 +61,7 @@ const es: Messages = {
   },
   brand: {
     home: 'Bronze: menú principal',
-    tagline: 'Construye · Conecta · Industrializa',
+    tagline: 'Un juego de mesa de canales y ferrocarriles',
   },
   nav: {
     lobby: 'Vestíbulo',
@@ -72,6 +74,7 @@ const es: Messages = {
     achievements: 'Logros',
     online: 'Jugar en línea',
     leaderboard: 'Clasificación',
+    statistics: 'Estadísticas',
     board: 'Tablero',
     howToPlay: 'Cómo jugar',
     settings: 'Ajustes',
@@ -136,11 +139,11 @@ const es: Messages = {
     pending: 'Pendientes',
   },
   modes: {
-    normal: { name: 'Normal', description: 'Mapa completo, reglas completas. Toda la saga industrial.' },
-    blitz: { name: 'Blitz', description: 'Mapa más pequeño y menos tiempo. Cada decisión cuenta.' },
-    bullet: { name: 'Bullet', description: 'El mapa más pequeño, muy poco tiempo. Construye por instinto.' },
+    normal: { name: 'Normal', description: 'El mapa entero y todas las reglas.' },
+    blitz: { name: 'Blitz', description: 'Las ciudades exteriores están cerradas. Cabe en la pausa del almuerzo.' },
+    bullet: { name: 'Bullet', description: 'Solo las ciudades del centro, con poco tiempo. Termina en diez minutos.' },
     mapSize: { full: 'Mapa completo', reduced: 'Mapa reducido', compact: 'Mapa compacto' },
-    clock: (minutes: number, seconds: number) => `${minutes} min + ${seconds} s por turno`,
+    clock: (time: string, seconds: number) => `${time} + ${seconds} s por turno`,
   },
   maps: {
     'wales-and-the-west': {
@@ -169,7 +172,7 @@ const es: Messages = {
     seatName: (seat: number) => `Nombre del asiento ${seat}`,
     playedBy: (seat: number) => `Quién juega el asiento ${seat}`,
     human: 'Humano',
-    ai: 'IA',
+    ai: 'Ordenador',
     seatColour: (seat: number) => `Color del asiento ${seat}`,
     colourSwapLabel: (colour: string, seat: number) => `${colour} (intercambiar con el asiento ${seat})`,
     colourSwapTitle: (colour: string, seat: number) => `${colour}: lo tiene el asiento ${seat}; elegirlo intercambia los colores`,
@@ -462,95 +465,8 @@ const es: Messages = {
     offset: (x: number, y: number) => `placa desplazada ${x} %, ${y} %`,
     startsAt: (price: number) => `empieza en £${price}`,
   },
-  rules: {
-    title: 'Reglas',
-    goal: {
-      title: 'Objetivo',
-      body: (r: Rules): ReactNode => (
-        <>
-          Tener el mayor total al acabar la última ronda: las <strong className="text-brass-300">★ que ganaste</strong> en juego, más 1★ por cada £
-          {r.moneyPerPrestige} que tengas, más {r.hubBonus}★ por cada nodo comercial de tu red. En caso de empate gana el más rico; si también empatan en dinero, la
-          victoria se comparte.
-        </>
-      ),
-    },
-    setup: {
-      title: 'Preparación y modos',
-      body: (maxPlayers: number) =>
-        `De 2 a ${maxPlayers} jugadores, cada uno humano u ordenador (fácil, normal o difícil), cada uno con su color. Todos empiezan con el dinero del modo, sin carbón, sin hierro y sin ★. La ronda 1 se juega en el orden de los asientos; en cada ronda el primer asiento avanza uno.`,
-      columns: ['Modo', 'Mapa', 'Rondas', 'Era del ferrocarril desde', 'Dinero', 'Tiempo por turno'],
-      rings: { full: 'Mapa completo', reduced: 'Anillos 1–2', compact: 'Solo anillo 1' },
-      round: (n: number) => `ronda ${n}`,
-      faded: 'Los lugares fuera de los anillos del modo, y sus enlaces, se dibujan atenuados y no forman parte de la partida. El temporizador se puede desactivar en Ajustes.',
-    },
-    turn: {
-      title: (n: number) => `Tu turno: ${n} acciones`,
-      intro: 'Puedes terminar tu turno antes. Si se acaba el tiempo del turno, las acciones que te queden se pierden.',
-      build: {
-        name: 'Construir una industria',
-        body: (railOnly: string) =>
-          `En una parcela libre que lo permita, en una ciudad de tu red. Tu primera construcción de la partida puede ir en cualquier sitio. En ${railOnly} no se puede construir nada durante la era de los canales. Paga el coste y gana las ★ de la industria.`,
-      },
-      link: {
-        name: 'Construir un enlace',
-        body: (canal: string, rail: string, prestige: number) =>
-          `Una ruta sin construir que exista en la era actual y toque tu red (en cualquier sitio, antes de tu primera construcción). Un canal cuesta ${canal}; una vía férrea, ${rail}. +${prestige}★, y el enlace es tuyo.`,
-      },
-      ship: {
-        name: 'Enviar',
-        intro: 'Elige una de tus industrias y un mercado al que llegue:',
-        sources: [
-          'una hilandería de algodón envía todo su algodón a un nodo que compre algodón, o a cualquier puerto (tuyo o de otro jugador);',
-          'una mina de carbón envía todo el carbón de tu reserva a un nodo que compre carbón;',
-          'una fundición envía todo el hierro de tu reserva a un nodo que compre hierro.',
-        ],
-        body: (r: Rules) =>
-          `Las mercancías viajan por enlaces construidos de la era actual, de quien sean; la industria y el mercado pueden estar en la misma ciudad. Se usa el camino con menos enlaces rivales y, después, el más corto. Cada enlace rival cuesta un peaje de £${r.toll}, que se paga a su dueño. Un nodo paga su precio actual por cada unidad, y el precio baja £${r.priceDropPerGoods} con cada unidad vendida (nunca por debajo de £${r.priceFloor}): a £6, tres unidades pagan £6 + £5 + £4. Un puerto paga £${r.portPrice} por unidad; en el puerto de otro jugador le pagas £${r.portFee} por unidad. Ganas +1★ por unidad, el doble si las mercancías usaron ${r.longHaulLinks} enlaces o más. No puedes enviar si tu dinero más los ingresos no cubren los peajes y las tasas. Después, la hilandería, o tu reserva de carbón o de hierro, queda vacía.`,
-      },
-      funds: { name: 'Reunir fondos', body: (n: number) => `Toma £${n}.` },
-      end: { name: 'Terminar turno', body: 'Termina tu turno ahora.' },
-    },
-    industries: {
-      title: 'Industrias',
-      emptyStore: (total: number) => `(£${total} con la reserva vacía)`,
-      supply: (r: Rules) =>
-        `El carbón y el hierro que te falten para un coste se compran por ti en el suministro general: £${r.coalPrice} el carbón, £${r.ironPrice} el hierro. Los precios que muestra el juego ya lo incluyen. Tu reserva guarda hasta ${r.storeCap} de carbón y ${r.storeCap} de hierro; lo que tus minas y fundiciones produzcan por encima se vende a £${r.coalOverflowValue} el carbón y £${r.ironOverflowValue} el hierro.`,
-    },
-    network: {
-      title: 'Tu red',
-      body: 'Cada ciudad en la que tengas una industria, más los dos extremos de cada enlace que poseas. Los nodos y las paradas cuentan como ciudades. Solo puedes construir en cualquier sitio hasta tu primera construcción. Si después tu red desaparece (por ejemplo, tus únicos enlaces eran canales y la era del ferrocarril los retiró), sigues construyendo junto a cualquier ciudad donde tengas una industria; si tampoco tienes ninguna industria, vuelves a poder construir en cualquier sitio, y el registro lo indica.',
-    },
-    roundEnd: {
-      title: 'Final de cada ronda',
-      steps: (r: Rules) => [
-        'Las industrias producen (ver arriba).',
-        `Cada jugador cobra £${r.baseIncome}.`,
-        `El precio de cada nodo se recupera £${r.priceRecovery}, hasta su precio inicial.`,
-        'Si la era del ferrocarril empieza en la ronda siguiente, todos los enlaces de canal salen del tablero. Los dueños conservan sus ★ y las industrias se quedan.',
-        'Tras la última ronda, la partida termina y se puntúa.',
-      ],
-    },
-    eras: {
-      title: 'Las eras y el tablero',
-      body: (railOnly: string) =>
-        `La partida empieza en la era de los canales. En el tablero solo está la red de la era actual: primero las rutas de canal y las «mixtas» como canales, después las rutas de ferrocarril y las «mixtas» como vías férreas. ${railOnly} (marcados con una locomotora) solo se alcanzan por ferrocarril, así que se abren en la era del ferrocarril.`,
-      bubbleAlt: 'Una burbuja de enlace vacía',
-      bubble: 'Una burbuja vacía: un enlace que nadie ha construido. Brilla cuando puedes construirlo.',
-      hexAlt: 'Un hexágono de enlace',
-      hex: (stops: string) => `Dos hexágonos marcan las paradas (${stops}: las rutas pasan por ellas, sin construcción ni comercio) y los nodos.`,
-      canalAlt: 'Una ficha de canal construido',
-      canal: 'Un canal construido, del color de su dueño.',
-      railAlt: 'Una ficha de vía férrea construida',
-      rail: 'Una vía férrea construida, del color de su dueño.',
-      hubsIntro: 'Nodos comerciales y lo que compran (el precio de la insignia es el actual):',
-      hub: (price: number, buys: string, railOnly: boolean) => `empieza en £${price}, compra ${buys}${railOnly ? ' (solo en la era del ferrocarril)' : ''}`,
-    },
-    practice: {
-      title: 'Mapas de práctica',
-      body: (maps: string) =>
-        `${maps} son mapas dibujados sin eras: los canales y las vías férreas se pueden construir en cualquier momento y no se retira nada. Sus ciudades comerciales funcionan como nodos y compran algodón, carbón y hierro. Todo lo demás es igual.`,
-    },
-  },
+  rules: rulesWords,
+  statistics: statisticsWords,
 
   auth: {
     username: 'Nombre de usuario',
@@ -763,8 +679,8 @@ const es: Messages = {
     aiSpeed: 'Velocidad del ordenador',
     aiSpeedHint: 'La pausa entre las acciones de un jugador del ordenador.',
     speeds: { slow: 'Lenta', normal: 'Normal', fast: 'Rápida', off: 'Desactivada' },
-    moveTimer: 'Temporizador de turno',
-    moveTimerHint: 'Cada turno tiene un límite de tiempo; al agotarse, se pierde el resto del turno. Desactivado: se juega sin tiempo.',
+    moveTimer: 'Relojes',
+    moveTimerHint: 'Las partidas Blitz y Bullet en este dispositivo usan reloj de ajedrez. Desactivado: sin tiempo.',
     showLog: 'Mostrar el registro de la partida',
     audio: 'Audio',
     sound: 'Sonido',

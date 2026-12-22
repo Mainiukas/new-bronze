@@ -1814,21 +1814,33 @@ const CLOCK = {
 	clockSeconds: 1200,
 	incrementSeconds: 20
 };
-/** Each player's clock for the whole game, and the time added after each of their turns. */
-const TIME_CONTROL = {
+const perPlayer = (seconds, increment) => ({
+	baseMs: seconds * 1e3,
+	incrementMs: increment * 1e3
+});
+/**
+* The clocks by mode and number of players. In Blitz and Bullet, more players
+* means less time each, so that everyone using all of theirs still ends the
+* game on time: Bullet within 10 minutes, Blitz within 30 (modes.test.ts).
+*/
+const TIME_CONTROLS = {
 	normal: {
-		baseMs: CLOCK.clockSeconds * 1e3,
-		incrementMs: CLOCK.incrementSeconds * 1e3
+		2: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds),
+		3: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds),
+		4: perPlayer(CLOCK.clockSeconds, CLOCK.incrementSeconds)
 	},
 	blitz: {
-		baseMs: 6e5,
-		incrementMs: 15e3
+		2: perPlayer(600, 10),
+		3: perPlayer(420, 10),
+		4: perPlayer(320, 10)
 	},
 	bullet: {
-		baseMs: 3e5,
-		incrementMs: 1e4
+		2: perPlayer(240, 5),
+		3: perPlayer(150, 5),
+		4: perPlayer(105, 5)
 	}
 };
+const timeControl = (mode, players) => TIME_CONTROLS[mode][Math.max(2, Math.min(4, players))];
 /** The clock is frozen this long while the era's scoring is shown. */
 const SCORING_PAUSE_MS = 1e4;
 /** A player who hasn't been heard from for this long is disconnected… */
@@ -1845,14 +1857,51 @@ const BOT_THINK = {
 	later: [900, 1900],
 	/** Sometimes it hesitates: this share of moves gets the extra pause. */
 	pauseChance: .12,
-	pause: [1200, 2800]
+	pause: [1200, 2800],
+	/** Quicker in the shorter modes. */
+	pace: {
+		normal: 1,
+		blitz: .75,
+		bullet: .5
+	}
 };
-function botThinkTime(firstOfTurn, random = Math.random) {
+function botThinkTime(firstOfTurn, random = Math.random, mode = "normal") {
 	const [lo, hi] = firstOfTurn ? BOT_THINK.firstOfTurn : BOT_THINK.later;
 	let ms = lo + (hi - lo) * random();
 	if (random() < BOT_THINK.pauseChance) ms += BOT_THINK.pause[0] + (BOT_THINK.pause[1] - BOT_THINK.pause[0]) * random();
-	return Math.round(ms);
+	return Math.round(ms * BOT_THINK.pace[mode]);
 }
+//#endregion
+//#region src/rules/config/modes.ts
+/**
+* What the shorter modes change. Normal is the rulebook's game; Blitz and
+* Bullet play the same rules on fewer towns, with fewer rounds, a smaller
+* hand and more starting money (docs/MODES.md has the simulations behind the
+* numbers). A game knows its mode by its map ring: 3 = the whole map
+* (Normal), 2 = without the outer towns (Blitz), 1 = the core (Bullet).
+*/
+const MODE_RULES = {
+	3: {
+		handSize: 8,
+		startMoney: 30,
+		rounds: null,
+		markerCards: 2
+	},
+	2: {
+		handSize: 6,
+		startMoney: 40,
+		rounds: 6,
+		markerCards: 2
+	},
+	1: {
+		handSize: 4,
+		startMoney: 40,
+		rounds: 4,
+		markerCards: 1
+	}
+};
+/** Cards each player plays in an era of a short mode: 2 a round, but only 1 in the canal era's first round. */
+const cardsPerPlayer = (era, rounds) => rounds * 2 - (era === "canal" ? 1 : 0);
 //#endregion
 //#region src/rules/config/cards.ts
 const check = (label, value) => unverified(label, value);
@@ -1923,9 +1972,13 @@ const CARDS_REMOVED = {
 		4: 2
 	}
 };
-/** Cards put aside at the start of an era. A mode on a smaller map sets aside 1 per player in the canal era, none in the rail era. */
-function cardsRemoved(era, players, mapRing = 3) {
-	if (mapRing < 3) return era === "canal" ? players : 0;
+/**
+* Cards put aside at the start of an era, out of the `cards` in the game. The shorter modes keep just enough
+* for their rounds.
+*/
+function cardsRemoved(era, players, mapRing = 3, cards = 0) {
+	const { rounds } = MODE_RULES[mapRing];
+	if (rounds !== null) return Math.max(0, cards - players * cardsPerPlayer(era, rounds));
 	return n(CARDS_REMOVED[era][players] ?? 0);
 }
 const INDUSTRY_FACES = {
@@ -1952,11 +2005,14 @@ function buildDeck(map, players, mapRing = 3) {
 			town
 		});
 	}
-	for (const [industry, count] of Object.entries(INDUSTRY_CARDS)) for (let i = 1; i <= n(count); i++) cards.push({
-		id: `${INDUSTRY_FACES[industry]}#${i}`,
-		kind: "industry",
-		industry
-	});
+	for (const [industry, count] of Object.entries(INDUSTRY_CARDS)) {
+		if (mapRing < 3 && !map.towns.some((t) => t.ring <= mapRing && t.slots.some((s) => s.industries.includes(industry)))) continue;
+		for (let i = 1; i <= n(count); i++) cards.push({
+			id: `${INDUSTRY_FACES[industry]}#${i}`,
+			kind: "industry",
+			industry
+		});
+	}
 	return cards;
 }
 /**
@@ -2044,22 +2100,23 @@ function createGame(ctx, seats, seed, options = {}) {
 	let order;
 	[order, rng] = shuffle(seats.map((_, i) => i), rng);
 	const mapRing = options.mapRing ?? 3;
+	const { handSize, startMoney } = MODE_RULES[mapRing];
 	let deck;
 	[deck, rng] = shuffle(buildDeck(ctx.map, n, mapRing), rng);
-	const setAside = deck.splice(Math.max(0, deck.length - cardsRemoved("canal", n, mapRing)));
+	const setAside = deck.splice(Math.max(0, deck.length - cardsRemoved("canal", n, mapRing, deck.length)));
 	const players = seats.map((seat, i) => ({
 		name: seat.name,
 		color: colors[i],
 		isAI: seat.isAI,
 		aiLevel: seat.aiLevel ?? "normal",
-		money: 30,
+		money: startMoney,
 		incomeSpace: 10,
 		vp: 0,
 		hand: [],
 		mat: perIndustry((id) => ctx.data.industries[id].levels.map((l) => l.tiles)),
 		spent: 0
 	}));
-	for (const p of players) p.hand = deck.splice(0, 8);
+	for (const p of players) p.hand = deck.splice(0, handSize);
 	let distantDeck;
 	[distantDeck, rng] = shuffle(ctx.data.distantMarket.tiles.flatMap((t, i) => t.flagged || t.players !== null && t.players > n ? [] : [i]), rng);
 	const state = {
@@ -2094,7 +2151,7 @@ function createGame(ctx, seats, seed, options = {}) {
 		log: [{
 			kind: "deal",
 			era: "canal",
-			cards: 8
+			cards: handSize
 		}, {
 			kind: "round",
 			era: "canal",
@@ -2126,12 +2183,14 @@ function totalCards(state) {
 /** Rounds an era lasts: until everyone has played their hand out (without the cards put aside that era). */
 function roundsInEra(state, era = state.era) {
 	const n = state.players.length;
-	const cards = Math.max(0, totalCards(state) - cardsRemoved(era, n, state.mapRing));
-	return era === "canal" ? roundsFor(cards, n, 8, 2, 1) : roundsFor(cards, n, 8, 2);
+	const all = totalCards(state);
+	const cards = Math.max(0, all - cardsRemoved(era, n, state.mapRing, all));
+	const { handSize } = MODE_RULES[state.mapRing];
+	return era === "canal" ? roundsFor(cards, n, handSize, 2, 1) : roundsFor(cards, n, handSize, 2);
 }
 /** Rail era: the draw has reached the Rothschild marker (only the cards under it are left). */
 function railMarkerReached(state) {
-	return state.era === "rail" && state.deck.length <= 2 * state.players.length;
+	return state.era === "rail" && state.deck.length <= MODE_RULES[state.mapRing].markerCards * state.players.length;
 }
 /** Actions a player gets on a turn this round. */
 function actionsThisRound(state) {
@@ -2530,7 +2589,7 @@ function discardCards(state, playerId, ids) {
 function refill(state, playerId) {
 	const p = state.players[playerId];
 	let count = 0;
-	while (p.hand.length < 8 && state.deck.length) {
+	while (p.hand.length < MODE_RULES[state.mapRing].handSize && state.deck.length) {
 		p.hand.push(state.deck.shift());
 		count++;
 	}
@@ -2897,13 +2956,14 @@ function endEra(state, ctx) {
 	[state.deck, rng] = shuffle(all, rng);
 	state.rng = rng;
 	state.discard = [];
-	state.setAside = state.deck.splice(Math.max(0, state.deck.length - cardsRemoved("rail", state.players.length, state.mapRing)));
+	state.setAside = state.deck.splice(Math.max(0, state.deck.length - cardsRemoved("rail", state.players.length, state.mapRing, state.deck.length)));
+	const { handSize } = MODE_RULES[state.mapRing];
 	state.log.push({
 		kind: "deal",
 		era: "rail",
-		cards: 8
+		cards: handSize
 	});
-	for (const id of state.order) state.players[id].hand = state.deck.splice(0, 8);
+	for (const id of state.order) state.players[id].hand = state.deck.splice(0, handSize);
 	state.era = "rail";
 	state.round = 1;
 	state.turn = 0;
@@ -3307,6 +3367,100 @@ function timeoutAction(state, seat, move) {
 	};
 }
 //#endregion
+//#region src/data/gameModes.ts
+const GAME_MODES = [
+	{
+		id: "normal",
+		name: "Normal",
+		durationMinutes: {
+			min: 60,
+			max: 120
+		},
+		description: "Full map, full rules. The complete industrial saga.",
+		icon: "factory",
+		turnTimerSeconds: 120,
+		mapSize: "full",
+		rounds: 10,
+		startingMoney: 14,
+		aiDelayMs: 900,
+		playable: true
+	},
+	{
+		id: "blitz",
+		name: "Blitz",
+		durationMinutes: {
+			min: 15,
+			max: 30
+		},
+		description: "Smaller map and shorter timers. Every decision counts.",
+		icon: "bolt",
+		turnTimerSeconds: 45,
+		mapSize: "reduced",
+		rounds: 7,
+		startingMoney: 16,
+		aiDelayMs: 650,
+		playable: true
+	},
+	{
+		id: "bullet",
+		name: "Bullet",
+		durationMinutes: {
+			min: 5,
+			max: 10
+		},
+		description: "Smallest map, very short timers. Build on instinct.",
+		icon: "stopwatch",
+		turnTimerSeconds: 15,
+		mapSize: "compact",
+		rounds: 5,
+		startingMoney: 18,
+		aiDelayMs: 400,
+		playable: true
+	}
+];
+/** Type guard: is `value` the id of a known mode? Used to validate saved data. */
+function isGameModeId(value) {
+	return GAME_MODES.some((mode) => mode.id === value);
+}
+/** Look up a mode by id, falling back to the default mode. */
+function getGameMode(id) {
+	return GAME_MODES.find((mode) => mode.id === id) ?? GAME_MODES[0];
+}
+//#endregion
+//#region src/rules/match.ts
+/** The map rings a mode plays on: the whole map, without the outer ring, or only the core. */
+const MAP_RING = {
+	full: 3,
+	reduced: 2,
+	compact: 1
+};
+function mapRingFor(modeId) {
+	return isGameModeId(modeId) ? MAP_RING[getGameMode(modeId).mapSize] : 3;
+}
+//#endregion
+//#region src/rules/matchRecord.ts
+/** One finished match as the Statistics page keeps it: read off the final position and its log. */
+const zero = () => Object.fromEntries(INDUSTRY_ORDER.map((id) => [id, 0]));
+function matchRecord(state, seat, about) {
+	const record = {
+		...about,
+		players: state.players.length,
+		score: state.players[seat].vp,
+		links: 0,
+		sales: 0,
+		loans: 0,
+		built: zero()
+	};
+	for (const entry of state.log) {
+		if (!("player" in entry) || entry.player !== seat) continue;
+		if (entry.kind === "build") record.built[entry.industry]++;
+		else if (entry.kind === "network") record.links += entry.links.length;
+		else if (entry.kind === "sell") record.sales++;
+		else if (entry.kind === "loan") record.loans++;
+	}
+	return record;
+}
+//#endregion
 //#region src/server/redact.ts
 /** A face-down card: nothing about it but that it's there. */
 const HIDDEN_CARD_PREFIX = "hidden#";
@@ -3368,8 +3522,12 @@ var ServerError = class extends Error {
 		this.code = code;
 	}
 };
-/** Only these modes and maps can be played online for now. */
-const PLAYABLE_MODES = ["normal"];
+/** The modes and maps that can be played online. */
+const PLAYABLE_MODES = [
+	"normal",
+	"blitz",
+	"bullet"
+];
 const PLAYABLE_MAPS = [DEFAULT_MAP_ID];
 const CODE_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 /** Bots and stand-ins move at most this many times in one go (a whole game is far fewer). */
@@ -3392,7 +3550,7 @@ const isHuman = (s) => s.bot === null && s.userId !== null;
 const botPlays = (s) => s.bot !== null || s.botPlaying || s.forfeited;
 const connected = (s, now) => s.bot !== null || now - s.lastSeen <= 3e4;
 const graceEndsAt = (s, now) => isHuman(s) && !s.forfeited && !connected(s, now) ? s.lastSeen + CONNECTION_LOST_MS + DISCONNECT_GRACE_MS : null;
-function newSeat(seat, caller, now, mode) {
+function newSeat(seat, caller, now, mode, players) {
 	return {
 		seat,
 		userId: caller.userId,
@@ -3402,11 +3560,11 @@ function newSeat(seat, caller, now, mode) {
 		lastSeen: now,
 		botPlaying: false,
 		timeouts: 0,
-		clockMs: TIME_CONTROL[mode].baseMs,
+		clockMs: timeControl(mode, players).baseMs,
 		forfeited: false
 	};
 }
-function botSeat(seat, level, now, mode) {
+function botSeat(seat, level, now, mode, players) {
 	return {
 		seat,
 		userId: null,
@@ -3416,7 +3574,7 @@ function botSeat(seat, level, now, mode) {
 		lastSeen: now,
 		botPlaying: false,
 		timeouts: 0,
-		clockMs: TIME_CONTROL[mode].baseMs,
+		clockMs: timeControl(mode, players).baseMs,
 		forfeited: false
 	};
 }
@@ -3466,7 +3624,7 @@ function createGameServer(deps) {
 			const turn = record.turn;
 			if (turn && turn.seat === before && !botPlays(prev)) {
 				const used = Math.max(0, now - turn.startedAt);
-				prev.clockMs = Math.max(0, prev.clockMs - used) + TIME_CONTROL[record.mode].incrementMs;
+				prev.clockMs = Math.max(0, prev.clockMs - used) + timeControl(record.mode, record.seats.length).incrementMs;
 			}
 			const scoring = next.era !== state.era;
 			record.turn = next.finished ? null : {
@@ -3501,7 +3659,7 @@ function createGameServer(deps) {
 					if (record.botNextAt == null) {
 						const state = record.state;
 						const firstOfTurn = record.turn?.seat === seatId && state.actionsLeft >= (state.era === "canal" && state.round === 1 ? 1 : 2);
-						record.botNextAt = Math.max(now, record.turn?.startedAt ?? now) + deps.botThinkMs(firstOfTurn);
+						record.botNextAt = Math.max(now, record.turn?.startedAt ?? now) + deps.botThinkMs(firstOfTurn, record.mode);
 						changed = true;
 					}
 					if (now < record.botNextAt) break;
@@ -3730,9 +3888,9 @@ function createGameServer(deps) {
 			myRatingChange: (caller && record.result?.ratings.find((r) => r.userId === caller.userId)?.delta) ?? null
 		};
 	}
-	/** Rated: public Normal games of humans only; private ones only if the host asked (and still no bots). */
+	/** Rated: public games of humans only (each mode with its weight, MODE_WEIGHT); private ones only if the host asked (and still no bots). */
 	function willBeRated(record) {
-		if (!record.seats.every(isHuman) || record.mode !== "normal") return false;
+		if (!record.seats.every(isHuman)) return false;
 		return record.visibility === "public" || record.ratedRequested;
 	}
 	function start(record, now, log) {
@@ -3743,12 +3901,12 @@ function createGameServer(deps) {
 			name: s.username,
 			isAI: s.bot !== null,
 			aiLevel: s.bot ?? "normal"
-		})), seed);
+		})), seed, { mapRing: mapRingFor(record.mode) });
 		record.status = "playing";
 		record.startedAt = now;
 		record.version += 1;
 		for (const s of record.seats) {
-			s.clockMs = TIME_CONTROL[record.mode].baseMs;
+			s.clockMs = timeControl(record.mode, record.seats.length).baseMs;
 			s.lastSeen = s.bot ? now : s.lastSeen;
 		}
 		record.turn = {
@@ -3774,7 +3932,7 @@ function createGameServer(deps) {
 			startedAt: null,
 			finishedAt: null,
 			version: 1,
-			seats: [newSeat(0, caller, now, opts.mode)],
+			seats: [newSeat(0, caller, now, opts.mode, opts.players)],
 			state: null,
 			seed: null,
 			turn: null,
@@ -3813,7 +3971,7 @@ function createGameServer(deps) {
 				...newSeat(i, {
 					userId: g.userId,
 					username: g.username
-				}, now, first.mode),
+				}, now, first.mode, first.players),
 				ready: true
 			}));
 			const log = [];
@@ -3968,7 +4126,7 @@ function createGameServer(deps) {
 				if (!Number.isInteger(players) || players < 2 || players > 4) fail(400, "bad-request", "Games are for 2 to 4 players");
 				if (req.visibility !== "public" && req.visibility !== "private") fail(400, "bad-request", "Public or private?");
 				const mode = req.mode ?? "normal";
-				if (!PLAYABLE_MODES.includes(mode)) fail(400, "mode-unavailable", "Only Normal can be played for now");
+				if (!PLAYABLE_MODES.includes(mode)) fail(400, "mode-unavailable", "That mode can’t be played online");
 				const mapId = req.mapId ?? "wales-and-the-west";
 				if (!PLAYABLE_MAPS.includes(mapId)) fail(400, "map-unavailable", "Only Wales & the West can be played for now");
 				const record = blankRecord(me, now, {
@@ -3995,7 +4153,7 @@ function createGameServer(deps) {
 				if (record.seats.length >= record.maxPlayers) fail(409, "full", "That game is full");
 				if (record.visibility === "private" && !req.code && record.hostId !== me.userId) fail(403, "private", "That game is private: use its invite link");
 				const expected = record.version;
-				record.seats.push(newSeat(record.seats.length, me, now, record.mode));
+				record.seats.push(newSeat(record.seats.length, me, now, record.mode, record.maxPlayers));
 				record.version += 1;
 				await save(record, expected);
 				for (const invite of await store.invitesFor(me.userId)) if (invite.gameId === record.id) await store.removeInvite(invite.id);
@@ -4070,7 +4228,7 @@ function createGameServer(deps) {
 				if (record.seats.length >= record.maxPlayers) fail(409, "full", "The game is full");
 				if (req.level !== "easy" && req.level !== "normal") fail(400, "bad-request", "Easy or Normal?");
 				const expected = record.version;
-				record.seats.push(botSeat(record.seats.length, req.level, now, record.mode));
+				record.seats.push(botSeat(record.seats.length, req.level, now, record.mode, record.maxPlayers));
 				record.version += 1;
 				await save(record, expected);
 				return ok(await view(record, me, true), [record.id]);
@@ -4197,7 +4355,7 @@ function createGameServer(deps) {
 					mapId: old.mapId
 				}, await newCode());
 				record.seats[0].ready = true;
-				for (const s of old.seats) if (s.bot) record.seats.push(botSeat(record.seats.length, s.bot, now, record.mode));
+				for (const s of old.seats) if (s.bot) record.seats.push(botSeat(record.seats.length, s.bot, now, record.mode, record.maxPlayers));
 				await store.insertGame(record);
 				const expected = old.version;
 				old.rematchId = record.id;
@@ -4228,7 +4386,7 @@ function createGameServer(deps) {
 				const players = Number(req.players);
 				if (!Number.isInteger(players) || players < 2 || players > 4) fail(400, "bad-request", "Games are for 2 to 4 players");
 				const mode = req.mode ?? "normal";
-				if (!PLAYABLE_MODES.includes(mode)) fail(400, "mode-unavailable", "Only Normal can be played for now");
+				if (!PLAYABLE_MODES.includes(mode)) fail(400, "mode-unavailable", "That mode can’t be played online");
 				const mapId = req.mapId ?? "wales-and-the-west";
 				if (!PLAYABLE_MAPS.includes(mapId)) fail(400, "map-unavailable", "Only Wales & the West can be played for now");
 				let entry = (await store.getQueue()).find((e) => e.userId === me.userId);
@@ -4290,6 +4448,20 @@ function createGameServer(deps) {
 				const user = typeof req.username === "string" ? await store.findUser(req.username) : null;
 				if (!user) fail(404, "no-player", "No player with that name");
 				return ok(await profileOf(user, me, now));
+			}
+			case "statistics": {
+				const reply = { matches: (await store.finishedGames(me.userId, 200)).flatMap((g) => {
+					const seat = g.seats.find((s) => s.userId === me.userId)?.seat;
+					if (seat === void 0 || g.status !== "finished" || !g.state || !g.result || g.result.aborted) return [];
+					return [matchRecord(g.state, seat, {
+						id: g.id,
+						at: g.finishedAt ?? g.createdAt,
+						online: true,
+						modeId: g.mode,
+						place: g.result.places[seat]
+					})];
+				}) };
+				return ok(reply);
 			}
 			case "leaderboard": {
 				const mapId = req.mapId ?? "wales-and-the-west";

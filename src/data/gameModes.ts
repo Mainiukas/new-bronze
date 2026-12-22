@@ -51,7 +51,7 @@ export const GAME_MODES = [
   {
     id: 'blitz',
     name: 'Blitz',
-    durationMinutes: { min: 20, max: 45 },
+    durationMinutes: { min: 15, max: 30 },
     description: 'Smaller map and shorter timers. Every decision counts.',
     icon: 'bolt',
     turnTimerSeconds: 45,
@@ -59,12 +59,12 @@ export const GAME_MODES = [
     rounds: 7,
     startingMoney: 16,
     aiDelayMs: 650,
-    playable: false,
+    playable: true,
   },
   {
     id: 'bullet',
     name: 'Bullet',
-    durationMinutes: { min: 10, max: 15 },
+    durationMinutes: { min: 5, max: 10 },
     description: 'Smallest map, very short timers. Build on instinct.',
     icon: 'stopwatch',
     turnTimerSeconds: 15,
@@ -72,7 +72,7 @@ export const GAME_MODES = [
     rounds: 5,
     startingMoney: 18,
     aiDelayMs: 400,
-    playable: false,
+    playable: true,
   },
 ] as const satisfies readonly GameModeConfig[]
 

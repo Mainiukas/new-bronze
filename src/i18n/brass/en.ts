@@ -105,6 +105,7 @@ const brassWords = {
   undo: 'Undo',
   confirmTurn: 'Confirm turn',
   clockTitle: (time: string): string => `${time} left on the clock`,
+  outOfTime: (name: string): string => `${name}: out of time. A computer plays the rest, and this seat finishes last.`,
   /** The large card preview: what the card allows. */
   allowsLocation: (town: string) => `Build in ${town}`,
   allowsIndustry: (industry: string) => `Build ${/^[aeiou]/i.test(industry) ? 'an' : 'a'} ${industry} anywhere in your network`,

@@ -44,7 +44,7 @@ export function AccountPage() {
   if (!auth.signedIn || !auth.profile) {
     return (
       <section className="mx-auto max-w-2xl animate-fade-up px-4 py-10 sm:px-6 sm:py-14">
-        <PageTitle divider className="text-center text-5xl">
+        <PageTitle className="text-center text-5xl">
           {a.title}
         </PageTitle>
         <LockedNotice>{a.locked}</LockedNotice>
@@ -54,7 +54,7 @@ export function AccountPage() {
 
   return (
     <section className="mx-auto flex max-w-4xl animate-fade-up flex-col gap-6 px-4 py-10 sm:px-6 sm:py-14">
-      <PageTitle divider className="text-center text-5xl sm:text-6xl">
+      <PageTitle className="text-center text-5xl sm:text-6xl">
         {a.title}
       </PageTitle>
 
@@ -72,8 +72,8 @@ export function AccountPage() {
             aria-controls={`${baseId}-panel`}
             tabIndex={tab === value ? 0 : -1}
             onClick={() => select(value)}
-            className={`min-h-11 flex-1 rounded-lg px-4 font-display text-sm font-bold tracking-[0.12em] whitespace-nowrap uppercase transition-colors ${
-              tab === value ? 'bg-bronze-500/35 text-parchment-50 shadow-[inset_0_0_0_1px_rgb(240_215_138/0.4)]' : 'text-parchment-300 hover:text-parchment-50'
+            className={`min-h-11 flex-1 rounded-lg px-4 text-sm font-semibold whitespace-nowrap transition-colors ${
+              tab === value ? 'bg-bronze-500/35 text-parchment-50' : 'text-parchment-300 hover:text-parchment-50'
             }`}
           >
             {a.tabs[value]}
@@ -86,12 +86,12 @@ export function AccountPage() {
         {tab === 'security' && <SecurityTab />}
         {tab === 'privacy' && <PrivacyTab />}
         {tab === 'notifications' && (
-          <div className="plate rivets iron p-5 sm:p-6">
+          <div className="plate p-5 sm:p-6">
             <NotificationsSection />
           </div>
         )}
         {tab === 'data' && (
-          <div className="plate rivets iron p-5 sm:p-6">
+          <div className="plate p-5 sm:p-6">
             <AccountSection onDone={() => undefined} notify={notify} />
           </div>
         )}

@@ -142,7 +142,7 @@ export function TurnOrder({
 /** The time left on a player's clock: amber under 2:00, red (pulsing gently) under 0:30. */
 function ClockPill({ clock }: { clock: SeatClock }) {
   const b = useT().brass
-  const level = clockLevel(clock.ms)
+  const level = clockLevel(clock.ms, clock.total)
   const tone =
     level === 'critical'
       ? 'clock-critical border-rust-400/90 bg-rust-500/40 text-parchment-50'
@@ -167,7 +167,7 @@ function ClockPill({ clock }: { clock: SeatClock }) {
 function ClockRing({ clock, color }: { clock: SeatClock; color: string }) {
   const r = 23
   const c = 2 * Math.PI * r
-  const level = clockLevel(clock.ms)
+  const level = clockLevel(clock.ms, clock.total)
   return (
     <svg aria-hidden="true" data-testid="clock-ring" viewBox="0 0 52 52" className={`pointer-events-none absolute -inset-[7px] size-[calc(100%+14px)] -rotate-90 ${level === 'critical' ? 'clock-critical' : ''}`}>
       <circle cx="26" cy="26" r={r} fill="none" stroke="rgb(0 0 0 / 0.55)" strokeWidth="3" />

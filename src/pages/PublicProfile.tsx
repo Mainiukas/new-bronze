@@ -8,7 +8,7 @@ import { FormAlert, Spinner } from '../components/auth/fields'
 import { Dialog } from '../components/Dialog'
 import { IconCheck, IconShield } from '../components/icons'
 import { Avatar } from '../components/ProfileChip'
-import { Corners, PageTitle } from '../components/theme/Ornaments'
+import { PageTitle } from '../components/theme/Ornaments'
 import { ACHIEVEMENTS } from '../data/achievements'
 import { countryFlag, countryName } from '../data/countries'
 import { isGameModeId } from '../data/gameModes'
@@ -81,14 +81,13 @@ export function PublicProfile() {
   return (
     <section className="mx-auto flex max-w-5xl animate-fade-up flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
       {/* Who they are */}
-      <header className="plate rivets iron relative flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:items-start sm:p-8 sm:text-left">
-        <Corners />
+      <header className="plate relative flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:items-start sm:p-8 sm:text-left">
         <Avatar name={profile.username} url={profile.avatarUrl} className="size-24 text-5xl" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <PageTitle className="text-4xl break-all sm:text-5xl">{profile.username}</PageTitle>
           {profile.private ? (
             <div className="text-parchment-300">
-              <p className="font-display text-lg font-bold tracking-[0.08em] text-parchment-100 uppercase">{p.privateTitle}</p>
+              <p className="font-heading text-lg font-semibold text-parchment-100">{p.privateTitle}</p>
               <p className="text-sm">{p.privateBody}</p>
             </div>
           ) : (
@@ -189,7 +188,7 @@ function StatsGrid({ profile }: { profile: PublicProfileData }) {
       label: p.stats.winRate,
       value: stats.matches ? (stats.wins / stats.matches).toLocaleString(locale, { style: 'percent', maximumFractionDigits: 0 }) : p.none,
     },
-    { label: p.stats.bestScore, value: `${number(stats.bestScore)}★` },
+    { label: p.stats.bestScore, value: number(stats.bestScore) },
     {
       label: p.stats.averageScore,
       value: summary?.averageScore !== null && summary?.averageScore !== undefined ? summary.averageScore.toLocaleString(locale, { maximumFractionDigits: 1 }) : p.none,
@@ -204,9 +203,9 @@ function StatsGrid({ profile }: { profile: PublicProfileData }) {
     <section aria-label={t.nav.achievements} className="flex flex-col gap-2">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((tile) => (
-          <div key={tile.label} className="plate rivets iron px-4 py-3">
+          <div key={tile.label} className="plate px-4 py-3">
             <dt className="eyebrow">{tile.label}</dt>
-            <dd className="font-display text-2xl leading-tight font-extrabold text-parchment-50 tabular-nums [overflow-wrap:anywhere]">{tile.value}</dd>
+            <dd className="font-heading text-2xl leading-tight font-semibold text-parchment-50 tabular-nums [overflow-wrap:anywhere]">{tile.value}</dd>
           </div>
         ))}
       </dl>
@@ -254,7 +253,7 @@ function MatchHistory({ username }: { username: string }) {
           <thead className="border-b border-bronze-500/25 bg-soot-950/60">
             <tr>
               {Object.values(p.columns).map((column) => (
-                <th key={column} scope="col" className="px-4 py-2.5 font-display text-xs font-bold tracking-[0.12em] text-parchment-300 uppercase">
+                <th key={column} scope="col" className="px-4 py-2.5 text-xs font-semibold text-parchment-300">
                   {column}
                 </th>
               ))}
@@ -270,7 +269,7 @@ function MatchHistory({ username }: { username: string }) {
                 <td className={`px-4 py-2.5 font-semibold whitespace-nowrap ${match.won ? 'text-brass-300' : 'text-parchment-200'}`}>
                   {match.placement ? p.placement(match.placement, match.players) : p.none}
                 </td>
-                <td className="px-4 py-2.5 font-semibold text-parchment-50 tabular-nums">{match.score}★</td>
+                <td className="px-4 py-2.5 font-semibold text-parchment-50 tabular-nums">{match.score}</td>
               </tr>
             ))}
           </tbody>
@@ -325,8 +324,8 @@ function ReportDialog({ open, username, onClose }: { open: boolean; username: st
 
   return (
     <Dialog open={open} onClose={onClose} labelledBy={titleId}>
-      <form className="plate rivets flex flex-col gap-4 bg-soot-900/95 p-5 sm:p-6" onSubmit={(event) => void submit(event)}>
-        <h2 id={titleId} className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+      <form className="plate flex flex-col gap-4 bg-soot-900/95 p-5 sm:p-6" onSubmit={(event) => void submit(event)}>
+        <h2 id={titleId} className="font-heading text-2xl font-semibold text-parchment-50">
           {r.title(username)}
         </h2>
         {!auth.signedIn ? (
@@ -352,7 +351,7 @@ function ReportDialog({ open, username, onClose }: { open: boolean; username: st
           <>
             <p className="text-sm text-parchment-300">{r.intro}</p>
             <fieldset className="flex flex-col gap-1">
-              <legend className="mb-1.5 font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{r.reason}</legend>
+              <legend className="mb-1.5 text-sm font-semibold text-parchment-200">{r.reason}</legend>
               {REASONS.map((value) => (
                 <label key={value} className="flex min-h-10 cursor-pointer items-center gap-3 text-parchment-100">
                   <input type="radio" name="report-reason" value={value} checked={reason === value} onChange={() => setReason(value)} className="size-4 accent-bronze-400" />
@@ -361,7 +360,7 @@ function ReportDialog({ open, username, onClose }: { open: boolean; username: st
               ))}
             </fieldset>
             <div>
-              <label htmlFor={detailsId} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+              <label htmlFor={detailsId} className="mb-1.5 block text-sm font-semibold text-parchment-200">
                 {r.details}
               </label>
               <textarea

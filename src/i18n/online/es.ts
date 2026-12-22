@@ -29,7 +29,7 @@ const onlineWords: OnlineWords = {
   join: { title: 'Unirse con un código', label: 'Código de invitación', placeholder: 'ABCDEF', button: 'Unirse' },
   quick: {
     title: 'Partida rápida',
-    text: 'Buscamos jugadores con una puntuación parecida (partida Normal pública y puntuada).',
+    text: 'Buscamos jugadores con una puntuación parecida para una partida pública y puntuada.',
     button: 'Buscar partida',
     searching: (range, seconds) => `Buscando jugadores a ±${range} puntos… ${seconds} s`,
     cancel: 'Dejar de buscar',
@@ -105,7 +105,7 @@ const onlineWords: OnlineWords = {
     tipUnknown: 'Aún sin puntuación.',
     howTitle: 'Cómo funciona la puntuación',
     how: 'La puntuación usa Glicko-2, como chess.com, una por mapa y número de jugadores: las partidas de 2, 3 y 4 jugadores tienen cada una su propia puntuación, y solo cuentan las partidas entre personas. Tras una partida puntuada, cada par de jugadores cuenta como un duelo según el puesto final: acabar por delante de alguien es ganarle; el mismo puesto es empate. Las partidas Normales cuentan entero, Blitz un 70 % y Bullet un 40 %. Una puntuación muestra «?» mientras es provisional: en tus 10 primeras partidas puntuadas o tras un largo descanso.',
-    whenRated: 'Puntúan: partidas Normales públicas entre personas, terminadas normalmente o por abandono. No puntúan: partidas privadas (salvo que el anfitrión marque «Puntuada»), partidas con bots, el tutorial y las partidas canceladas en la primera ronda.',
+    whenRated: 'Puntúan: partidas públicas entre personas, terminadas normalmente o por abandono. No puntúan: partidas privadas (salvo que el anfitrión marque «Puntuada»), partidas con bots, el tutorial y las partidas canceladas en la primera ronda.',
     change: (delta) => `${delta >= 0 ? '+' : '−'}${Math.abs(Math.round(delta))}`,
   },
   social: {
@@ -187,6 +187,7 @@ const onlineWords: OnlineWords = {
     'signed-out': 'Vuelve a iniciar sesión para seguir jugando.',
     'no-username': 'Elige primero un nombre de usuario.',
     'not-set-up': 'El juego en línea aún no está activado en este sitio.',
+    'mode-unavailable': 'El servidor aún no tiene este modo. Prueba con Normal.',
     'bots-private': 'Los bots solo juegan en partidas privadas.',
     forfeited: 'Abandonaste esta partida.',
     'no-player': 'No hay ningún jugador con ese nombre.',

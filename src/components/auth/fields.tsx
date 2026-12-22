@@ -7,7 +7,7 @@ import { LabelledDivider } from '../theme/Ornaments'
 /* Form parts shared by the account screens. Inputs are 48 px tall (thumb-sized on phones). */
 
 const inputClass =
-  'h-12 w-full min-w-0 rounded-lg border bg-soot-950/75 px-3.5 text-base text-parchment-50 shadow-[inset_0_1px_3px_rgb(0_0_0/0.6)] outline-none transition-colors placeholder:text-parchment-400 focus:border-ember-400/80 focus:shadow-[inset_0_1px_3px_rgb(0_0_0/0.6),0_0_0_3px_rgb(255_157_77/0.18)] disabled:cursor-not-allowed disabled:opacity-50'
+  'h-12 w-full min-w-0 rounded-lg border bg-soot-950/75 px-3.5 text-base text-parchment-50 outline-none transition-colors placeholder:text-parchment-400 focus:border-ember-400/80 disabled:cursor-not-allowed disabled:opacity-50'
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
   label: string
@@ -32,7 +32,7 @@ export function TextField({ label, value, onChange, error, hint, trailing, aside
   return (
     <div className={className}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <label htmlFor={fieldId} className="font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+        <label htmlFor={fieldId} className="text-sm font-semibold text-parchment-200">
           {label}
         </label>
         {aside}
@@ -135,7 +135,7 @@ export function GoogleButton({ onClick, disabled, busy }: { onClick: () => void;
       type="button"
       onClick={onClick}
       disabled={disabled || busy}
-      className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-4 font-[Roboto,'Segoe_UI',Arial,sans-serif] text-[0.95rem] font-medium text-[#1f1f1f] shadow-[0_2px_8px_-2px_rgb(0_0_0/0.6)] transition hover:bg-[#f2f2f2] focus-visible:outline-ember-400 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-[#747775] bg-white px-4 font-[Roboto,'Segoe_UI',Arial,sans-serif] text-[0.95rem] font-medium text-[#1f1f1f] transition hover:bg-[#f2f2f2] focus-visible:outline-ember-400 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? <Spinner className="size-5 text-[#1f1f1f]" /> : <IconGoogle className="size-5" />}
       {t.auth.google}

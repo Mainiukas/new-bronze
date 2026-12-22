@@ -139,7 +139,7 @@ export function CardPanel({ details, onChanged }: { details: AccountDetails; onC
         <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
           <p className="text-sm text-parchment-300">{w.stripeNote}</p>
           <div>
-            <span className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{w.formLabel}</span>
+            <span className="mb-1.5 block text-sm font-semibold text-parchment-200">{w.formLabel}</span>
             <div ref={mountRef} className="rounded-lg border border-bronze-500/35 bg-soot-950/75 px-3.5 py-3.5" />
           </div>
           <FormAlert message={error} />

@@ -5,6 +5,7 @@
  */
 
 import type { RatedPlayers } from '../rating/config'
+import type { MatchRecord } from '../rules/matchRecord'
 import type { Action, Card, GameState } from '../rules/state'
 
 export type GameStatus = 'lobby' | 'playing' | 'finished' | 'aborted'
@@ -344,6 +345,11 @@ export interface FriendsView {
   invites: { id: string; from: string; gameId: string; code: string; at: number }[]
 }
 
+export interface StatisticsReply {
+  /** Newest first. */
+  matches: MatchRecord[]
+}
+
 export type Request =
   | { op: 'create'; players: number; visibility: Visibility; rated?: boolean; allowSpectators?: boolean; mode?: ModeId; mapId?: string }
   | { op: 'join'; code?: string; gameId?: string }
@@ -363,6 +369,8 @@ export type Request =
   | { op: 'quick-cancel' }
   | { op: 'my-rating'; mapId?: string; players?: RatedPlayers }
   | { op: 'profile'; username: string }
+  /** The caller's finished online games, for the Statistics page. */
+  | { op: 'statistics' }
   | { op: 'leaderboard'; mapId?: string; players?: RatedPlayers }
   | { op: 'friends' }
   | { op: 'friend-search'; query: string }

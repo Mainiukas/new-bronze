@@ -29,7 +29,7 @@ export function AgeQuestion({
   const c = useT().consents
   return (
     <fieldset className="min-w-0" aria-describedby={`${name}-message`} aria-invalid={error ? true : undefined}>
-      <legend className="mb-1.5 font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">{c.howOld}</legend>
+      <legend className="mb-1.5 text-sm font-semibold text-parchment-200">{c.howOld}</legend>
       <div className="grid grid-cols-3 gap-2">
         {AGE_OPTIONS.map((option, i) => (
           <label

@@ -1,7 +1,7 @@
 import { replayStates, type ReplayData } from '../online/replay'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { START_RATING, START_RD } from '../rating/config'
-import { CLOCK, CONNECTION_LOST_MS, DISCONNECT_GRACE_MS, TIME_CONTROL } from '../rules/config/game'
+import { CLOCK, CONNECTION_LOST_MS, DISCONNECT_GRACE_MS, timeControl } from '../rules/config/game'
 import { currentPlayerId, type RulesContext } from '../rules/engine'
 import { BRASS_MAP } from '../rules/map'
 import { RULES_DATA } from '../rules/rulesData'
@@ -9,7 +9,7 @@ import type { Action } from '../rules/state'
 import { isHiddenCard } from './redact'
 import { createMemoryStore } from './memoryStore'
 import { createGameServer, type Caller } from './server'
-import type { FriendsView, GameView, Leaderboard, OnlineProfile } from './types'
+import type { FriendsView, GameView, Leaderboard, OnlineProfile, StatisticsReply } from './types'
 
 const ctx: RulesContext = { data: RULES_DATA, map: BRASS_MAP }
 const ada: Caller = { userId: 'u-ada', username: 'Ada' }
@@ -99,8 +99,8 @@ describe('online games: the lobby', () => {
     await t.must(cy, { op: 'ready', gameId: lobby.id, ready: true })
     const game = await t.must(ada, { op: 'start', gameId: lobby.id })
     expect(game.status).toBe('playing')
-    expect(game.rated).toBe(true) // public, Normal, all human
-    expect(game.seats.map((s) => s.clockMs)).toEqual([1, 2, 3].map(() => TIME_CONTROL.normal.baseMs))
+    expect(game.rated).toBe(true) // public, all human
+    expect(game.seats.map((s) => s.clockMs)).toEqual([1, 2, 3].map(() => timeControl('normal', 2).baseMs))
   })
 
   it('lists open public games (with their average rating) and my games; private games stay out of the public list', async () => {
@@ -124,8 +124,31 @@ describe('online games: the lobby', () => {
     expect((await t.call(cy, { op: 'add-bot', gameId: pub.id, level: 'easy' })).body).toMatchObject({ error: 'bots-private' })
   })
 
-  it('only lets Normal on Wales & the West be played', async () => {
-    expect((await t.call(ada, { op: 'create', players: 2, visibility: 'public', mode: 'blitz' })).body).toMatchObject({ error: 'mode-unavailable' })
+  it('plays a Bullet game to the end on the small map, rated, and lists it in both players’ statistics', async () => {
+    const lobby = await t.must(ada, { op: 'create', players: 2, visibility: 'public', mode: 'bullet' })
+    await t.must(bob, { op: 'join', code: lobby.code })
+    await t.must(bob, { op: 'ready', gameId: lobby.id, ready: true })
+    let v = await t.must(ada, { op: 'start', gameId: lobby.id })
+    expect(v).toMatchObject({ mode: 'bullet', rated: true })
+    expect(v.state).toMatchObject({ mapRing: 1 })
+    expect(v.state!.players.map((p) => p.money)).toEqual([40, 40])
+    expect(v.seats.map((s) => s.clockMs)).toEqual([240_000, 240_000])
+    for (let i = 0; i < 100 && v.status === 'playing'; i++) {
+      t.tick(1000)
+      const turn = await whoseTurn(t, lobby.id)
+      v = await t.must(turn.caller, { op: 'act', gameId: lobby.id, version: turn.view.version, action: turn.pass })
+    }
+    expect(v.status).toBe('finished')
+    const mine = (await t.call(ada, { op: 'statistics' })).body as StatisticsReply
+    expect(mine.matches).toHaveLength(1)
+    expect(mine.matches[0]).toMatchObject({ id: lobby.id, online: true, modeId: 'bullet', players: 2, links: 0, sales: 0 })
+    const theirs = (await t.call(bob, { op: 'statistics' })).body as StatisticsReply
+    expect([mine.matches[0].place, theirs.matches[0].place].sort()).toEqual([1, 2])
+    expect((await t.call(cy, { op: 'statistics' })).body).toEqual({ matches: [] })
+  })
+
+  it('only knows the three modes, on Wales & the West', async () => {
+    expect((await t.call(ada, { op: 'create', players: 2, visibility: 'public', mode: 'marathon' })).body).toMatchObject({ error: 'mode-unavailable' })
     expect((await t.call(ada, { op: 'create', players: 2, visibility: 'public', mapId: 'mersey-valley' })).body).toMatchObject({ error: 'map-unavailable' })
     expect((await t.call(null, { op: 'list' })).status).toBe(401)
   })
@@ -244,7 +267,7 @@ describe('online games: clocks, disconnections and bots', () => {
 
   it('uses a 20 min clock with 20 s added per turn', () => {
     expect(CLOCK).toEqual({ clockSeconds: 1200, incrementSeconds: 20 })
-    expect(TIME_CONTROL.normal).toEqual({ baseMs: 1_200_000, incrementMs: 20_000 })
+    expect(timeControl('normal', 2)).toEqual({ baseMs: 1_200_000, incrementMs: 20_000 })
   })
 
   it('charges a turn to the player’s clock and adds 20 s after it', async () => {
@@ -253,7 +276,7 @@ describe('online games: clocks, disconnections and bots', () => {
     t.tick(60_000)
     // Play the whole turn (1 action in round 1).
     const v = await t.must(caller, { op: 'act', gameId: id, version: view.version, action: { type: 'pass', cards: [view.state!.players[seat].hand[0].id] } })
-    expect(v.seats[seat].clockMs).toBe(TIME_CONTROL.normal.baseMs - 60_000 + TIME_CONTROL.normal.incrementMs)
+    expect(v.seats[seat].clockMs).toBe(timeControl('normal', 2).baseMs - 60_000 + timeControl('normal', 2).incrementMs)
   })
 
   it('runs one clock through both actions of a turn, adds the increment once, and is frozen on the other player’s turn', async () => {
@@ -317,7 +340,7 @@ describe('online games: clocks, disconnections and bots', () => {
   it('finishes a flagged player last', async () => {
     const { id } = await started(t, 2)
     const first = await whoseTurn(t, id)
-    let v = await t.wait(TIME_CONTROL.normal.baseMs + 15_000, id, [ada, bob])
+    let v = await t.wait(timeControl('normal', 2).baseMs + 15_000, id, [ada, bob])
     expect(v.seats[first.seat].forfeited).toBe(true)
     for (let guard = 0; guard < 400 && v.status === 'playing'; guard++) {
       const turn = await whoseTurn(t, id)

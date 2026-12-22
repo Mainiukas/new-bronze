@@ -111,7 +111,7 @@ function AvatarPanel() {
         disabled={!!busy}
         onClick={() => void choose(value)}
         className={`relative grid place-items-center rounded-full p-1 transition focus-visible:outline-ember-400 disabled:opacity-60 ${
-          selected ? 'bg-brass-300/25 shadow-[0_0_0_2px_rgb(240_215_138/0.8)]' : 'hover:bg-bronze-500/20'
+          selected ? 'bg-brass-300/25' : 'hover:bg-bronze-500/20'
         }`}
       >
         <Avatar name={profile.username} url={picture} className="size-14 text-2xl" />
@@ -131,7 +131,7 @@ function AvatarPanel() {
   return (
     <Panel title={w.avatar} intro={w.avatarIntro} id="avatar-title" aside={<Avatar name={profile.username} url={profile.avatarUrl} className="size-20 text-4xl" />}>
       <div>
-        <p id={groupId} className="mb-2 font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+        <p id={groupId} className="mb-2 text-sm font-semibold text-parchment-200">
           {w.presets}
         </p>
         <div role="radiogroup" aria-labelledby={groupId} className="flex flex-wrap gap-2">
@@ -186,7 +186,7 @@ function AboutPanel() {
     <form onSubmit={(event) => void save(event)}>
       <Panel title={w.about} id="about-title">
         <div>
-          <label htmlFor={bioId} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+          <label htmlFor={bioId} className="mb-1.5 block text-sm font-semibold text-parchment-200">
             {w.bio}
           </label>
           <textarea id={bioId} value={bio} maxLength={BIO_MAX} rows={3} onChange={(event) => setBio(event.target.value)} aria-describedby={`${bioId}-hint`} className={textareaClass} />
@@ -195,7 +195,7 @@ function AboutPanel() {
           </p>
         </div>
         <div className="max-w-sm">
-          <label htmlFor={countryId} className="mb-1.5 block font-display text-sm font-bold tracking-[0.12em] text-parchment-200 uppercase">
+          <label htmlFor={countryId} className="mb-1.5 block text-sm font-semibold text-parchment-200">
             {w.country}
           </label>
           <div className="relative">

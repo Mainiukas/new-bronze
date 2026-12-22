@@ -9,6 +9,8 @@ import { pluralizer } from './languages'
 import accountWords from './account/lt'
 import brassWords from './brass/lt'
 import onlineWords from './online/lt'
+import rulesWords from './rules/lt'
+import statisticsWords from './statistics/lt'
 import tutorialWords from './tutorial/lt'
 import welcomeWords from './welcome/lt'
 import type { Messages } from './messages'
@@ -60,7 +62,7 @@ const lt: Messages = {
   },
   brand: {
     home: 'Bronze: pagrindinis meniu',
-    tagline: 'Statyk · Junk · Industrializuok',
+    tagline: 'Stalo žaidimas apie kanalus ir geležinkelius',
   },
   nav: {
     lobby: 'Laukiamasis',
@@ -73,6 +75,7 @@ const lt: Messages = {
     achievements: 'Pasiekimai',
     online: 'Žaisti internetu',
     leaderboard: 'Lyderių lentelė',
+    statistics: 'Statistika',
     board: 'Žemėlapio lenta',
     howToPlay: 'Kaip žaisti',
     settings: 'Nustatymai',
@@ -137,11 +140,11 @@ const lt: Messages = {
     pending: 'Laukia',
   },
   modes: {
-    normal: { name: 'Įprastas', description: 'Visas žemėlapis, visos taisyklės. Visa pramonės saga.' },
-    blitz: { name: 'Blicas', description: 'Mažesnis žemėlapis ir trumpesnis laikas. Svarbus kiekvienas sprendimas.' },
-    bullet: { name: 'Kulka', description: 'Mažiausias žemėlapis, labai trumpas laikas. Statyk iš nuojautos.' },
+    normal: { name: 'Įprastas', description: 'Visas žemėlapis ir visos taisyklės.' },
+    blitz: { name: 'Blicas', description: 'Tolimieji miestai uždaryti. Telpa į pietų pertrauką.' },
+    bullet: { name: 'Kulka', description: 'Tik vidurio miestai ir trumpas laikrodis. Baigiasi per dešimt minučių.' },
     mapSize: { full: 'Visas žemėlapis', reduced: 'Sumažintas žemėlapis', compact: 'Kompaktiškas žemėlapis' },
-    clock: (minutes: number, seconds: number) => `${minutes} min + ${seconds} s už ėjimą`,
+    clock: (time: string, seconds: number) => `${time} + ${seconds} s už ėjimą`,
   },
   maps: {
     'wales-and-the-west': {
@@ -170,7 +173,7 @@ const lt: Messages = {
     seatName: (seat: number) => `${seat} vietos vardas`,
     playedBy: (seat: number) => `Kas žaidžia ${seat} vietoje`,
     human: 'Žmogus',
-    ai: 'DI',
+    ai: 'Kompiuteris',
     seatColour: (seat: number) => `${seat} vietos spalva`,
     colourSwapLabel: (colour: string, seat: number) => `${colour} (sukeisti su ${seat} vieta)`,
     colourSwapTitle: (colour: string, seat: number) => `${colour}: užima ${seat} vieta; pasirinkus spalvos sukeičiamos`,
@@ -464,95 +467,8 @@ const lt: Messages = {
     offset: (x: number, y: number) => `lentelės poslinkis ${x}%, ${y}%`,
     startsAt: (price: number) => `pradinė kaina £${price}`,
   },
-  rules: {
-    title: 'Taisyklės',
-    goal: {
-      title: 'Tikslas',
-      body: (r: Rules): ReactNode => (
-        <>
-          Turėti didžiausią sumą pasibaigus paskutiniam raundui: žaidžiant <strong className="text-brass-300">uždirbtus ★</strong>, plius 1★ už kiekvienus turimus £
-          {r.moneyPerPrestige}, plius {r.hubBonus}★ už kiekvieną prekybos mazgą jūsų tinkle. Lygiųjų atveju laimi turtingesnis žaidėjas; jei ir pinigų vienodai,
-          pergalė dalijama.
-        </>
-      ),
-    },
-    setup: {
-      title: 'Pasiruošimas ir režimai',
-      body: (maxPlayers: number) =>
-        `2–${maxPlayers} žaidėjai, kiekvienas žmogus arba kompiuteris (lengvas, vidutinis ar sunkus), kiekvienas savos spalvos. Visi pradeda su režimo pinigais, be anglies, be geležies ir be ★. 1 raundas žaidžiamas vietų tvarka; kiekvieną raundą pirmoji vieta pasislenka per vieną.`,
-      columns: ['Režimas', 'Žemėlapis', 'Raundai', 'Geležinkelių era nuo', 'Pinigai', 'Ėjimo laikas'],
-      rings: { full: 'Visas žemėlapis', reduced: '1–2 žiedai', compact: 'Tik 1 žiedas' },
-      round: (n: number) => `${n} raundo`,
-      faded: 'Vietos už režimo žiedų ir jų jungtys rodomos blankiai ir partijoje nedalyvauja. Laikmatį galima išjungti nustatymuose.',
-    },
-    turn: {
-      title: (n: number) => `Jūsų ėjimas: ${n} veiksmai`,
-      intro: 'Ėjimą galite baigti anksčiau. Jei baigiasi ėjimo laikas, likę veiksmai prarandami.',
-      build: {
-        name: 'Statyti pramonę',
-        body: (railOnly: string) =>
-          `Laisvame tinkamame sklype, jūsų tinklo mieste. Pirmąjį statinį partijoje galite statyti bet kur. Kanalų eroje nieko negalima statyti šiose vietose: ${railOnly}. Sumokėkite kainą ir gaukite pramonės ★.`,
-      },
-      link: {
-        name: 'Tiesti jungtį',
-        body: (canal: string, rail: string, prestige: number) =>
-          `Nenutiesta trasa, egzistuojanti dabartinėje eroje ir liečianti jūsų tinklą (iki pirmojo statinio – bet kur). Kanalas kainuoja ${canal}; geležinkelis ${rail}. +${prestige}★, ir jungtis jūsų.`,
-      },
-      ship: {
-        name: 'Gabenti',
-        intro: 'Pasirinkite vieną savo pramonės įmonių ir rinką, kurią ji pasiekia:',
-        sources: [
-          'medvilnės fabrikas išgabena visą savo medvilnę į mazgą, perkantį medvilnę, arba į bet kurį uostą (savo ar kito žaidėjo);',
-          'anglių kasykla išgabena visą jūsų atsargų anglį į mazgą, perkantį anglį;',
-          'geležies liejykla išgabena visą jūsų atsargų geležį į mazgą, perkantį geležį.',
-        ],
-        body: (r: Rules) =>
-          `Prekės keliauja nutiestomis dabartinės eros jungtimis, bet kieno; pramonė ir rinka gali būti tame pačiame mieste. Pasirenkamas kelias su mažiausiai varžovų jungčių, paskui trumpiausias. Kiekviena varžovo jungtis kainuoja £${r.toll} rinkliavą savininkui. Mazgas už kiekvieną vienetą moka dabartinę kainą, o ji su kiekvienu parduotu vienetu krenta £${r.priceDropPerGoods} (niekada ne mažiau nei £${r.priceFloor}): kai kaina £6, trys vienetai atneša £6 + £5 + £4. Uostas moka £${r.portPrice} už vienetą; kito žaidėjo uoste jūs jam mokate £${r.portFee} už vienetą. Uždirbate +1★ už vienetą, dvigubai, jei prekės keliavo ${r.longHaulLinks} ar daugiau jungčių. Gabenti negalima, jei jūsų pinigai ir pajamos nepadengia rinkliavų ir mokesčių. Po to fabrikas arba jūsų anglies ar geležies atsargos ištuštėja.`,
-      },
-      funds: { name: 'Sutelkti lėšų', body: (n: number) => `Gaukite £${n}.` },
-      end: { name: 'Baigti ėjimą', body: 'Iš karto baigia jūsų ėjimą.' },
-    },
-    industries: {
-      title: 'Pramonė',
-      emptyStore: (total: number) => `(£${total}, jei atsargos tuščios)`,
-      supply: (r: Rules) =>
-        `Trūkstama anglis ir geležis jums nuperkama iš bendro sandėlio: £${r.coalPrice} už anglies vienetą, £${r.ironPrice} už geležies vienetą. Žaidime rodomose kainose tai įskaičiuota. Jūsų atsargose telpa iki ${r.storeCap} vnt. anglies ir ${r.storeCap} vnt. geležies; tai, ką kasyklos ir liejyklos pagamina viršijant, parduodama po £${r.coalOverflowValue} už anglį ir £${r.ironOverflowValue} už geležį.`,
-    },
-    network: {
-      title: 'Jūsų tinklas',
-      body: 'Kiekvienas miestas, kuriame turite pramonės įmonę, plius abu kiekvienos jūsų jungties galai. Mazgai ir stotelės laikomi miestais. Bet kur statyti galite tik iki pirmojo statinio. Jei vėliau jūsų tinklas sunaikinamas (pavyzdžiui, turėjote tik kanalus, o geležinkelių era juos pašalino), vis tiek statote šalia bet kurio miesto, kuriame turite pramonės įmonę; jei ir jų neturite, vėl galite statyti bet kur, ir žurnale tai parašoma.',
-    },
-    roundEnd: {
-      title: 'Kiekvieno raundo pabaiga',
-      steps: (r: Rules) => [
-        'Pramonė gamina (žr. aukščiau).',
-        `Kiekvienas žaidėjas gauna £${r.baseIncome}.`,
-        `Kiekvieno mazgo kaina atsigauna £${r.priceRecovery}, iki pradinės kainos.`,
-        'Jei kitą raundą prasideda geležinkelių era, visos kanalų jungtys pašalinamos. Savininkai pasilieka uždirbtus ★, o pramonė lieka.',
-        'Po paskutinio raundo partija baigiasi ir suskaičiuojami taškai.',
-      ],
-    },
-    eras: {
-      title: 'Eros ir lenta',
-      body: (railOnly: string) =>
-        `Partija prasideda kanalų eroje. Lentoje rodomas tik dabartinės eros tinklas: pirma kanalų trasos ir bendros trasos kaip kanalai, paskui geležinkelių trasos ir bendros trasos kaip geležinkeliai. ${railOnly} (pažymėti garvežiu) pasiekiami tik geležinkeliu, todėl atsiveria geležinkelių eroje.`,
-      bubbleAlt: 'Tuščias jungties burbulas',
-      bubble: 'Tuščias burbulas: niekieno nenutiesta jungtis. Švyti, kai galite ją nutiesti.',
-      hexAlt: 'Jungties šešiakampis',
-      hex: (stops: string) => `Du šešiakampiai žymi stoteles (${stops}: trasos eina pro šalį, negalima statyti ar prekiauti) ir mazgus.`,
-      canalAlt: 'Nutiesto kanalo žetonas',
-      canal: 'Nutiestas kanalas, savininko spalvos.',
-      railAlt: 'Nutiesto geležinkelio žetonas',
-      rail: 'Nutiestas geležinkelis, savininko spalvos.',
-      hubsIntro: 'Prekybos mazgai ir ką jie perka (ženklelyje – dabartinė kaina):',
-      hub: (price: number, buys: string, railOnly: boolean) => `pradinė kaina £${price}, perka: ${buys}${railOnly ? ' (tik geležinkelių eroje)' : ''}`,
-    },
-    practice: {
-      title: 'Treniruočių žemėlapiai',
-      body: (maps: string) =>
-        `${maps} yra nupiešti žemėlapiai be erų: kanalus ir geležinkelius galima tiesti bet kada ir niekas nepašalinama. Jų prekybos miestai veikia kaip mazgai ir perka medvilnę, anglį ir geležį. Visa kita – taip pat.`,
-    },
-  },
+  rules: rulesWords,
+  statistics: statisticsWords,
 
   auth: {
     username: 'Vartotojo vardas',
@@ -765,8 +681,8 @@ const lt: Messages = {
     aiSpeed: 'Kompiuterio greitis',
     aiSpeedHint: 'Pauzė tarp kompiuterio žaidėjo veiksmų.',
     speeds: { slow: 'Lėtas', normal: 'Įprastas', fast: 'Greitas', off: 'Išjungta' },
-    moveTimer: 'Ėjimo laikmatis',
-    moveTimerHint: 'Kiekvienas ėjimas turi laiko ribą; jai pasibaigus, likusi ėjimo dalis prarandama. Išjungta – žaidžiama be laiko.',
+    moveTimer: 'Laikrodžiai',
+    moveTimerHint: '„Blitz“ ir „Bullet“ žaidimai šiame įrenginyje žaidžiami su šachmatų laikrodžiu. Išjungta – be laiko.',
     showLog: 'Rodyti partijos žurnalą',
     audio: 'Garsas',
     sound: 'Garsas',

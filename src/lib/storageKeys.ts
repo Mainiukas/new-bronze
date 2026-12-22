@@ -5,6 +5,8 @@ export const STORAGE_KEYS = {
   settings: 'bronze.settings',
   match: 'bronze.match',
   stats: 'bronze.stats',
+  /** Finished matches, one by one, for the Statistics page. */
+  history: 'bronze.history',
   /** Seats, names, colours and AI levels from the last new-game setup. */
   setup: 'bronze.setup',
   /** Unsaved calibration from the map board editor. */

@@ -199,13 +199,13 @@ function DeleteAccountDialog({ open, username, onClose, onDeleted }: { open: boo
   return (
     <Dialog open={open} onClose={onClose} labelledBy="delete-account-title">
       <form
-        className="plate rivets flex flex-col gap-4 border-rust-400/40 bg-soot-900/95 p-5 sm:p-6"
+        className="plate flex flex-col gap-4 border-rust-400/40 bg-soot-900/95 p-5 sm:p-6"
         onSubmit={(event) => {
           event.preventDefault()
           void confirm()
         }}
       >
-        <h2 id="delete-account-title" className="font-display text-2xl font-extrabold tracking-[0.1em] text-parchment-50 uppercase">
+        <h2 id="delete-account-title" className="font-heading text-2xl font-semibold text-parchment-50">
           {d.title}
         </h2>
         <div className="flex flex-col gap-2 text-sm text-parchment-200">

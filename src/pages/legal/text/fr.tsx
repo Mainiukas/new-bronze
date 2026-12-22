@@ -109,6 +109,12 @@ const inventory: InventoryText = {
       purpose: 'Les places de la dernière partie configurée : noms, couleurs et niveaux de l’ordinateur.',
       duration: UNTIL_CLEARED,
     },
+    'bronze.history': {
+      where: LOCAL,
+      provider: 'Bronze',
+      purpose: 'Les parties terminées sur cet appareil (place, points, ce que vous avez construit), pour la page Statistiques.',
+      duration: UNTIL_CLEARED,
+    },
     'bronze.stats': {
       where: LOCAL,
       provider: 'Bronze',
@@ -626,7 +632,7 @@ function LegalNotice() {
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
           {details.map(([term, value]) => (
             <div key={term} className="contents">
-              <dt className="font-display font-bold tracking-[0.08em] text-parchment-100 uppercase">{term}</dt>
+              <dt className="font-semibold text-parchment-100">{term}</dt>
               <dd className="mb-2 sm:mb-0">{value === OPERATOR.email ? <Email value={value} /> : <Fill value={value} />}</dd>
             </div>
           ))}
@@ -646,7 +652,6 @@ function LegalNotice() {
 function Credits() {
   return (
     <LegalPage
-      ornate
       title="Crédits"
       intro={
         <p>
@@ -661,6 +666,7 @@ function Credits() {
           head={['Police', 'Auteur', 'Licence']}
           rows={[
             ['Cinzel', 'Copyright 2020 The Cinzel Project Authors (github.com/NDISCOVER/Cinzel)', fileLink('licenses/OFL-cinzel.txt', 'SIL Open Font License 1.1')],
+            ['Besley', 'Copyright 2020 The Besley Project Authors (github.com/indestructible-type)', fileLink('licenses/OFL-besley.txt', 'SIL Open Font License 1.1')],
             ['Barlow', 'Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow)', fileLink('licenses/OFL-barlow.txt', 'SIL Open Font License 1.1')],
             ['Barlow Condensed', 'Copyright 2017 The Barlow Project Authors (github.com/jpt/barlow)', fileLink('licenses/OFL-barlow-condensed.txt', 'SIL Open Font License 1.1')],
           ]}

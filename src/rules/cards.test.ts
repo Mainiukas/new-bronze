@@ -53,10 +53,12 @@ describe('the deck (cards.ts)', () => {
   })
 
   it('smaller maps (Blitz, Bullet) only have the cards of their towns', () => {
-    expect([3, 2, 1].map((ring) => buildDeck(BRASS_MAP, 4, ring as 1 | 2 | 3).length)).toEqual([66, 60, 48])
+    expect([3, 2, 1].map((ring) => buildDeck(BRASS_MAP, 4, ring as 1 | 2 | 3).length)).toEqual([66, 60, 46])
     for (const card of buildDeck(BRASS_MAP, 4, 1)) if (card.kind === 'location') expect(BRASS_MAP.places[card.town].ring).toBe(1)
     const bullet = createGame(ctx, seats(4), 3, { mapRing: 1 })
-    expect(everyCard(bullet)).toHaveLength(48)
+    expect(everyCard(bullet)).toHaveLength(46)
+    // No card for a building that has nowhere to stand on the small map.
+    for (const card of everyCard(bullet)) if (card.kind === 'industry') expect(Object.values(BRASS_MAP.slots).some((slot) => BRASS_MAP.places[slot.town].ring === 1 && slot.industries.includes(card.industry))).toBe(true)
   })
 
   it('towns off a smaller map are out of play: no building there, no links to them', () => {
@@ -194,9 +196,9 @@ describe('the rail era (§5): every card reshuffled, the Rothschild marker, loan
     expect(incomeOf(ctx, s.players[0])).toBe(5)
   })
 
-  it('the round count follows the deck: Bullet (the core only) is shorter', () => {
+  it('Bullet (the core only) has 4 rounds an era, whatever the deck', () => {
     const s = createGame(ctx, seats(4), 1, { mapRing: 1 })
-    expect([roundsInEra(s, 'canal'), roundsInEra(s, 'rail')]).toEqual([6, 6])
+    expect([roundsInEra(s, 'canal'), roundsInEra(s, 'rail')]).toEqual([4, 4])
   })
 })
 
